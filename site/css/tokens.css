@@ -1,0 +1,57 @@
+/* Design tokens. Light by default, dark from the system preference. See the "Visual system" section
+   of the frontend-patterns skill. */
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light dark;
+
+  --c-bg: #f5f7f9;
+  --c-surface: #ffffff;
+  --c-ink: #1c2733;
+  --c-muted: #4f5b68;
+  --c-line: #8592a0;
+  --c-d: #e07a5f;
+  --c-i: #e9b949;
+  --c-s: #57a98a;
+  --c-c: #4e7fb8;
+  /* Text on a style colour: dark in both schemes, the style colours are light enough for it. */
+  --c-on-style: #1c2733;
+
+  --font: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --text-body: 1.125rem;
+  --text-small: 1rem;
+  --text-statement: clamp(1.375rem, 1.2rem + 1vw, 1.75rem);
+  --text-title: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+
+  --radius: 0.75rem;
+  --measure: 38rem;
+  --target: 2.75rem;
+  --focus-ring: 3px solid var(--c-ink);
+  --duration: 160ms;
+
+  @media (prefers-color-scheme: dark) {
+    --c-bg: #11161c;
+    --c-surface: #1a212a;
+    --c-ink: #e8edf2;
+    --c-muted: #a7b2bf;
+    --c-line: #6b7785;
+    --c-d: #ec917a;
+    --c-i: #f0c865;
+    --c-s: #6fbe9f;
+    --c-c: #77a1d3;
+  }
+}

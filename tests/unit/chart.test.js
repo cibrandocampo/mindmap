@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { CHART, toSvgPoint } from '../../site/js/chart.js';
+import { CHART, quadrantMark, toSvgPoint } from '../../site/js/chart.js';
 
 const { size, padding } = CHART;
 
@@ -18,5 +19,25 @@ describe('toSvgPoint', () => {
 
   it('clamps values outside −1…1 to the edge of the plot', () => {
     expect(toSvgPoint({ x: 1.5, y: -3 })).toEqual({ cx: size - padding, cy: size - padding });
+  });
+});
+
+describe('quadrantMark', () => {
+  it('is a decorative SVG with the four styles in D, I, S, C order', () => {
+    const mark = quadrantMark();
+    expect(mark.namespaceURI).toBe('http://www.w3.org/2000/svg');
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect([...mark.querySelectorAll('text')].map((t) => t.textContent)).toEqual([
+      'D',
+      'I',
+      'S',
+      'C',
+    ]);
+    expect([...mark.querySelectorAll('path')].map((p) => p.getAttribute('class'))).toEqual([
+      'quadrant fill-D',
+      'quadrant fill-I',
+      'quadrant fill-S',
+      'quadrant fill-C',
+    ]);
   });
 });

@@ -61,9 +61,30 @@ different meanings.
 
 ## Visual system
 
-Not designed yet: the first visual plan fills this section (palette, type, layout, light/dark,
-quadrant colours) with the `frontend-design` process, and records the tokens in `site/css/tokens.css`.
-After that, new screens follow it and are critiqued with screenshots (light, dark, 320 px).
+Concept: "a map of how you act". The **four-colour quadrant mark** (`quadrantMark()` in `chart.js`:
+D top-left, I top-right, S bottom-right, C bottom-left) is the one bold element; it opens the welcome
+screen and becomes the result chart. Everything else is quiet: cool neutral page, ink text, no cards,
+gradients, shadows or eyebrow labels.
+
+- **Tokens** (`site/css/tokens.css`, light by default, dark through `@media (prefers-color-scheme:
+  dark)` on `:root`; `light-dark()` is not used, it is only newly available):
+  `--c-bg`, `--c-surface`, `--c-ink`, `--c-muted` (≥ 4.5:1 on bg), `--c-line` (control borders,
+  ≥ 3:1), `--c-d` coral, `--c-i` sunflower, `--c-s` sea green, `--c-c` atlantic blue (the familiar
+  DISC red/yellow/green/blue, muted), `--c-on-style` (dark text on a style colour, both schemes);
+  `--font`, `--text-body` 1.125rem, `--text-small`, `--text-statement`, `--text-title` (clamp, max
+  ≤ 2.5× min); `--space-1`…`--space-6`; `--radius`; `--measure` 38rem; `--target` 2.75rem (44 px);
+  `--focus-ring`; `--duration`.
+- **Type**: Atkinson Hyperlegible Next (variable, OFL), self-hosted in `site/fonts/` with `OFL.txt`,
+  copied from the `@fontsource-variable/atkinson-hyperlegible-next` dev dependency by `npm run fonts`
+  (re-run after updating it). One family; hierarchy by size and weight (760 for titles).
+- **Layout**: one left-aligned column, `--measure` wide, centred; header with the name and the
+  language toggles (wraps at 320 px).
+- **Shared classes** (`site/css/app.css`): `.stack` (vertical rhythm), `.button` (ink fill) and
+  `.button.secondary` (outline), `.language` toggles, `.mark`, `.fill-D/I/S/C`, `.visually-hidden`.
+- **Colour is never alone**: style colours always come with the letter or the name.
+- **Language selector**: three buttons in a labelled group, `aria-pressed` on the current one, each
+  name in its own language with its `lang` attribute; updated in place so focus stays.
+- New screens follow this system and are critiqued with screenshots (light, dark, 320 px).
 
 ## Required for every frontend change
 

@@ -10,11 +10,13 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "fonts": "cp node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2 site/fonts/ && cp node_modules/@fontsource-variable/atkinson-hyperlegible-next/LICENSE site/fonts/OFL.txt"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
     "@playwright/test": "1.66.0",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",

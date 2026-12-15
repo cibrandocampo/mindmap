@@ -1,4 +1,5 @@
-/* Minimal base; the visual system arrives with its own tokens. */
+/* Shared styles. Values come from tokens.css; never hardcode a colour, size or space it covers. */
+
 *,
 *::before,
 *::after {
@@ -6,11 +7,182 @@
 }
 
 html {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font);
+  font-size: 100%;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  font-size: var(--text-body);
+}
+
+h1,
+h2 {
+  line-height: 1.1;
+  text-wrap: balance;
+  margin: 0;
+}
+
+p {
+  text-wrap: pretty;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ── Layout ───────────────────────────────────── */
+
+.site-header,
+main {
+  width: min(100% - 2 * var(--space-3), var(--measure));
+  margin-inline: auto;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.brand {
+  font-weight: 760;
+  letter-spacing: -0.01em;
+}
+
+main {
+  padding-block: var(--space-4) var(--space-6);
+}
+
+main:focus {
+  outline: none;
+}
+
+.stack > * + * {
+  margin-block-start: var(--space-3);
+}
+
+/* ── Buttons ──────────────────────────────────── */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--target);
+  min-inline-size: var(--target);
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--radius);
+  background: var(--c-ink);
+  color: var(--c-bg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button.secondary {
+  background: transparent;
+  color: var(--c-ink);
+}
+
+/* ── Language toggles ─────────────────────────── */
+
+.languages {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.language {
+  min-block-size: var(--target);
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--c-muted);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.language[aria-pressed='true'] {
+  border-color: var(--c-line);
+  color: var(--c-ink);
+  font-weight: 700;
+}
+
+/* ── Quadrant mark ────────────────────────────── */
+
+.mark {
+  display: block;
+  inline-size: clamp(8rem, 6rem + 8vw, 12rem);
+  block-size: auto;
+}
+
+.mark .quadrant {
+  stroke: var(--c-bg);
+  stroke-width: 6;
+}
+
+.mark text {
+  fill: var(--c-on-style);
+  font-family: var(--font);
+  font-size: 30px;
+  font-weight: 760;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.fill-D {
+  fill: var(--c-d);
+}
+
+.fill-I {
+  fill: var(--c-i);
+}
+
+.fill-S {
+  fill: var(--c-s);
+}
+
+.fill-C {
+  fill: var(--c-c);
+}
+
+/* ── Welcome ──────────────────────────────────── */
+
+.welcome h1 {
+  font-size: var(--text-title);
+  font-weight: 760;
+  letter-spacing: -0.015em;
+  margin-block-start: var(--space-4);
+}
+
+.welcome .muted {
+  color: var(--c-muted);
+}
+
+.welcome .button {
+  margin-block-start: var(--space-4);
 }
