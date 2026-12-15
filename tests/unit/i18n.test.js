@@ -62,6 +62,19 @@ describe('the language files', () => {
     }
   });
 
+  it.each(LANGS)('%s has a pair text for each colour with each colour, itself included', (lang) => {
+    const { pairs } = DICTS[lang];
+    expect(Object.keys(pairs)).toEqual(STYLES);
+    for (const you of STYLES) {
+      expect(Object.keys(pairs[you])).toEqual(STYLES);
+      for (const other of STYLES) {
+        const pair = pairs[you][other];
+        expect(Object.keys(pair)).toEqual(['communicate', 'theirBadDay', 'clash', 'complement']);
+        expect(pair.communicate).toHaveLength(3);
+      }
+    }
+  });
+
   it.each(LANGS)('%s gives the four styles four different colours', (lang) => {
     const colours = STYLES.map((style) => DICTS[lang].styles[style].colour);
     expect(new Set(colours).size).toBe(4);

@@ -213,6 +213,204 @@ export default {
     },
     between: 'Between {a} and {b}',
   },
+  pairs: {
+    D: {
+      D: {
+        communicate: [
+          'Be as clear as you usually are: say what you want in one sentence.',
+          'Agree who decides what before you start.',
+          'Pick your battles: not every point needs winning.',
+        ],
+        theirBadDay:
+          'They turn sharp and try to impose their view, just as you might. Don’t raise the stakes: name the goal you share and propose a decision.',
+        clash:
+          'Two people who want to lead: you can end up competing for control instead of moving forward.',
+        complement:
+          'Together you move fast and get results; split the ground so that each of you leads something.',
+      },
+      I: {
+        communicate: [
+          'Leave room for their ideas before you decide.',
+          'Show some warmth: a word of recognition goes a long way.',
+          'Turn their enthusiasm into a concrete next step.',
+        ],
+        theirBadDay:
+          'They talk a lot, scatter and get defensive if they feel unheard. Listen for a minute, then steer the conversation to a single decision.',
+        clash:
+          'Your hurry for results meets their need to talk things over and keep the mood good.',
+        complement: 'You set the direction and they bring people along: your goals find support.',
+      },
+      S: {
+        communicate: [
+          'Slow down and explain the why, not only the what.',
+          'Give them time before asking for an answer.',
+          'Announce changes in advance and say what stays the same.',
+        ],
+        theirBadDay:
+          'They go quiet, agree on the surface and resist underneath. Ask them, directly and calmly, what worries them, and wait for the answer.',
+        clash:
+          'Your pace and directness can feel like pressure; their caution can look like slowness to you.',
+        complement: 'You open the way and they make it last: decisions the team really follows.',
+      },
+      C: {
+        communicate: [
+          'Bring data, not just conviction.',
+          'Be specific: dates, figures, criteria.',
+          'Take their questions as care, not as resistance.',
+        ],
+        theirBadDay:
+          'They pick holes in everything or withdraw. Don’t rush them: agree what information is missing and when it will be ready.',
+        clash: 'You want to decide now; they want to be sure first.',
+        complement: 'You bring decision and they bring rigour: quick choices that hold up.',
+      },
+    },
+    I: {
+      D: {
+        communicate: [
+          'Open with the conclusion, then the story.',
+          'Get to the point: one idea, one proposal.',
+          'Come with options and a clear request.',
+        ],
+        theirBadDay:
+          'They grow impatient and cut you short. It isn’t personal: get to the point and say what you need.',
+        clash: 'Your stories and their hurry: they hear detours, you hear coldness.',
+        complement: 'Your energy and their drive: ideas that turn into results.',
+      },
+      I: {
+        communicate: [
+          'Enjoy the energy, then write down what you agreed.',
+          'Take turns: listening wins people over too.',
+          'Pick one idea and see it through together.',
+        ],
+        theirBadDay:
+          'They scatter, dramatise or feel hurt if left out. Acknowledge how they feel and help them land on one next step.',
+        clash: 'Lots of ideas and little follow-up: you can both leave things half done.',
+        complement: 'You fire each other up: ideal for starting projects and bringing people in.',
+      },
+      S: {
+        communicate: [
+          'Lower the volume and the pace a little.',
+          'Ask and listen: their opinion comes if you leave room for it.',
+          'Follow through: keep the promises you make.',
+        ],
+        theirBadDay:
+          'They withdraw and say yes without really meaning it. Find a calm moment and ask them, one to one, how they see it.',
+        clash:
+          'Your appetite for novelty and their need for stability: you change plans, they need to see them hold.',
+        complement:
+          'You bring the enthusiasm and they bring the constancy: plans that excite and also last.',
+      },
+      C: {
+        communicate: [
+          'Back your ideas with facts and examples.',
+          'Put it in writing: they want to review it calmly.',
+          'Respect their time to think before they answer.',
+        ],
+        theirBadDay:
+          'They grow distant, critical and take your ideas apart. Don’t take it personally: ask which point worries them and work on that.',
+        clash: 'Your spontaneity and their caution: they see improvisation, you see a brake.',
+        complement:
+          'You bring the spark and they bring the method: ideas that are well carried out.',
+      },
+    },
+    S: {
+      D: {
+        communicate: [
+          'Say what you think clearly, even if it feels uncomfortable.',
+          'Get to the point: they value brevity.',
+          'If you disagree, say so at the time, not later.',
+        ],
+        theirBadDay:
+          'They demand, cut in and push you to decide fast. Breathe, don’t take it as an attack, and say calmly what you can do and when.',
+        clash:
+          'Their speed and directness can overwhelm you; your calm can look like slowness to them.',
+        complement:
+          'They bring decision and you bring cohesion: things move forward without breaking the team.',
+      },
+      I: {
+        communicate: [
+          'Join their enthusiasm, then ask for the concrete plan.',
+          'Tell them how you feel: they value openness.',
+          'Agree on the next steps and who does what.',
+        ],
+        theirBadDay:
+          'They talk a lot, jump from one thing to another or overpromise. Help them focus by asking what the priority is.',
+        clash: 'Their constant changes and your need for a steady plan.',
+        complement:
+          'They bring the energy and you bring the constancy: a lively and stable atmosphere.',
+      },
+      S: {
+        communicate: [
+          'Say what you really think: harmony is not the same as agreement.',
+          'Set deadlines, even flexible ones.',
+          'Encourage each other to try something new.',
+        ],
+        theirBadDay:
+          'They close up and avoid the conflict, just as you might. Take the first step: name the problem kindly and suggest a small change.',
+        clash: 'Neither of you looks for conflict, so problems can build up unspoken.',
+        complement: 'Trust, patience and loyalty: a calm and reliable team.',
+      },
+      C: {
+        communicate: [
+          'Prepare: come with the information they will ask for.',
+          'Be specific: they value accuracy.',
+          'Agree on the steps and keep to them.',
+        ],
+        theirBadDay:
+          'They criticise, keep their distance and point out every mistake. Ask what standard they expect and agree on it calmly.',
+        clash:
+          'You look after the relationship, they look after the quality: you may feel judged, and they may think you avoid the hard points.',
+        complement: 'Patience and rigour: careful, well-done work in a good atmosphere.',
+      },
+    },
+    C: {
+      D: {
+        communicate: [
+          'Give them the conclusion first, and the details only if they ask.',
+          'Be brief: one page, not ten.',
+          'Accept deciding with 80 % of the information.',
+        ],
+        theirBadDay:
+          'They grow impatient and want an answer now. Give them your best answer today and say what you will confirm later.',
+        clash: 'Your need for certainty and their urgency to decide.',
+        complement: 'They push for action and you make sure it is the right one.',
+      },
+      I: {
+        communicate: [
+          'Add some warmth: start with the person, then the data.',
+          'Don’t shoot their ideas down: suggest how to improve them.',
+          'Keep it short and visual.',
+        ],
+        theirBadDay:
+          'They scatter, dramatise or take criticism to heart. Recognise the good part first, then raise the one point that matters most.',
+        clash: 'Their improvisation and your method: you see chaos, they see coldness.',
+        complement: 'They bring enthusiasm and contacts; you bring order and quality.',
+      },
+      S: {
+        communicate: [
+          'Show interest in how they are, not only in the task.',
+          'Explain changes step by step.',
+          'Ask for their opinion: they don’t always give it unless asked.',
+        ],
+        theirBadDay:
+          'They go quiet and go along without being convinced. Ask them in private and give them time to answer.',
+        clash:
+          'Few clashes, since you both keep a calm pace. The risk is that nobody raises the uncomfortable issues.',
+        complement: 'Method and patience: reliable work that holds steady over time.',
+      },
+      C: {
+        communicate: [
+          'Agree on the criteria before reviewing the details.',
+          'Set a limit: enough analysis, time to decide.',
+          'Recognise the good work, not only the mistakes.',
+        ],
+        theirBadDay:
+          'They criticise and close up, just as you might. Bring the conversation back to the facts and to a deadline.',
+        clash: 'Endless analysis: two perfectionists can stall each other.',
+        complement: 'Rigour and precision: very solid results.',
+      },
+    },
+  },
   notice:
     'Mindmap is a tool for self-reflection, not a validated psychometric test. Styles describe tendencies, not abilities or types, and should not be used for hiring or diagnosis. Statements adapted in part from the International Personality Item Pool (public domain).',
 };

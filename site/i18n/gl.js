@@ -218,6 +218,203 @@ export default {
     },
     between: 'Entre {a} e {b}',
   },
+  pairs: {
+    D: {
+      D: {
+        communicate: [
+          'Fala tan claro como adoitas: di o que queres nunha frase.',
+          'Acordade quen decide que antes de comezar.',
+          'Escolle as túas batallas: non fai falta gañar cada punto.',
+        ],
+        theirBadDay:
+          'Vólvese cortante e tenta impor a súa visión, igual que poderías facer ti. Non subas o ton: lembra o obxectivo común e propón unha decisión.',
+        clash:
+          'Dúas persoas que queren liderar: podedes acabar competindo polo control en vez de avanzar.',
+        complement:
+          'En equipo avanzades rápido e conseguides resultados; repartide o terreo para que cada cal lidere algo.',
+      },
+      I: {
+        communicate: [
+          'Deixa espazo ás súas ideas antes de decidir.',
+          'Amosa algo de calidez: un recoñecemento chega lonxe.',
+          'Converte o seu entusiasmo nun seguinte paso concreto.',
+        ],
+        theirBadDay:
+          'Fala moito, dispérsase e ponse á defensiva se sente que non se lle escoita. Escoita un minuto e despois leva a conversa cara a unha soa decisión.',
+        clash:
+          'A túa présa polos resultados choca coa súa necesidade de falar as cousas e de manter o bo ambiente.',
+        complement: 'Ti marcas o rumbo e esa persoa suma a xente: os teus obxectivos atopan apoio.',
+      },
+      S: {
+        communicate: [
+          'Baixa o ritmo e explica o porqué, non só o que.',
+          'Dálle tempo antes de pedirlle unha resposta.',
+          'Anuncia os cambios con antelación e di que se mantén.',
+        ],
+        theirBadDay:
+          'Queda en silencio, di que si por fóra e resístese por dentro. Pregúntalle de xeito directo e tranquilo que lle preocupa, e agarda a resposta.',
+        clash:
+          'O teu ritmo e a túa franqueza poden sentirse como presión; a súa prudencia pódeche parecer lentitude.',
+        complement:
+          'Ti abres camiño e esa persoa fai que dure: decisións que o equipo segue de verdade.',
+      },
+      C: {
+        communicate: [
+          'Trae datos, non só convicción.',
+          'Concreta: datas, cifras, criterios.',
+          'Toma as súas preguntas como coidado, non como resistencia.',
+        ],
+        theirBadDay:
+          'Sácalle fallos a todo ou retírase. Non lle metas présa: acordade que información falta e cando estará lista.',
+        clash: 'Ti queres decidir xa; esa persoa quere estar segura antes.',
+        complement: 'Ti achegas decisión e esa persoa, rigor: eleccións rápidas que se sosteñen.',
+      },
+    },
+    I: {
+      D: {
+        communicate: [
+          'Comeza pola conclusión e despois a historia.',
+          'Vai ao gran: unha idea, unha proposta.',
+          'Chega con opcións e unha petición clara.',
+        ],
+        theirBadDay: 'Impaciéntase e córtache. Non é persoal: vai ao gran e di que precisas.',
+        clash: 'As túas historias e a súa présa: esa persoa oe rodeos e ti oes frialdade.',
+        complement: 'A túa enerxía e o seu empuxe: ideas que se converten en resultados.',
+      },
+      I: {
+        communicate: [
+          'Gozade da enerxía e despois apuntade o que acordades.',
+          'Facede quendas: escoitar tamén conquista.',
+          'Escollede unha idea e levádea ata o final en equipo.',
+        ],
+        theirBadDay:
+          'Dispérsase, dramatiza ou dóelle quedar fóra. Recoñece como se sente e axúdalle a aterrar nun seguinte paso.',
+        clash: 'Moitas ideas e pouco seguimento: podedes deixar cousas a medias.',
+        complement: 'Contaxiádesvos enerxía: ideal para arrincar proxectos e atraer xente.',
+      },
+      S: {
+        communicate: [
+          'Baixa un pouco o volume e o ritmo.',
+          'Pregunta e escoita: a súa opinión chega se lle deixas espazo.',
+          'Fai seguimento: cumpre o que prometes.',
+        ],
+        theirBadDay:
+          'Retírase e di que si sen pensalo de verdade. Busca un momento tranquilo e pregúntalle a soas como o ve.',
+        clash:
+          'As túas ganas de novidade e a súa necesidade de estabilidade: ti cambias os plans e esa persoa precisa ver que se manteñen.',
+        complement:
+          'Ti pos o entusiasmo e esa persoa a constancia: plans que ilusionan e ademais duran.',
+      },
+      C: {
+        communicate: [
+          'Apoia as túas ideas con datos e exemplos.',
+          'Ponlo por escrito: quere revisalo con calma.',
+          'Respecta o seu tempo para pensar antes de responder.',
+        ],
+        theirBadDay:
+          'Distánciase, critica e desmonta as túas ideas. Non o tomes como algo persoal: pregunta que punto concreto lle preocupa e traballa sobre iso.',
+        clash: 'A túa espontaneidade e a súa prudencia: esa persoa ve improvisación; ti, un freo.',
+        complement: 'Ti pos a faísca e esa persoa o método: ideas ben executadas.',
+      },
+    },
+    S: {
+      D: {
+        communicate: [
+          'Di o que pensas con claridade, aínda que incomode.',
+          'Vai ao gran: valora a brevidade.',
+          'Se non estás de acordo, dio no momento, non despois.',
+        ],
+        theirBadDay:
+          'Esixe, corta e presiónate para decidir rápido. Respira, non o tomes como un ataque e di con calma que podes facer e cando.',
+        clash:
+          'A súa rapidez e a súa franqueza poden abafarte; a túa calma pódelle parecer lentitude.',
+        complement:
+          'Esa persoa achega decisión e ti, cohesión: as cousas avanzan sen romper o equipo.',
+      },
+      I: {
+        communicate: [
+          'Súmate ao seu entusiasmo e despois pide o plan concreto.',
+          'Cóntalle como te sentes: valora a franqueza.',
+          'Acordade os seguintes pasos e quen fai que.',
+        ],
+        theirBadDay:
+          'Fala moito, salta dunha cousa a outra ou promete de máis. Axúdalle a centrarse preguntando cal é a prioridade.',
+        clash: 'Os seus cambios constantes e a túa necesidade dun plan estable.',
+        complement: 'Esa persoa pon a enerxía e ti a constancia: un ambiente animado e estable.',
+      },
+      S: {
+        communicate: [
+          'Di o que pensas de verdade: harmonía non é o mesmo que acordo.',
+          'Poñede prazos, aínda que sexan flexibles.',
+          'Animádevos a probar algo novo.',
+        ],
+        theirBadDay:
+          'Péchase e evita o conflito, igual que poderías facer ti. Dá o primeiro paso: nomea o problema con amabilidade e propón un pequeno cambio.',
+        clash:
+          'Ningunha das dúas partes busca o conflito, así que os problemas poden acumularse sen falalos.',
+        complement: 'Confianza, paciencia e lealdade: un equipo tranquilo e fiable.',
+      },
+      C: {
+        communicate: [
+          'Prepárate: chega coa información que che vai pedir.',
+          'Concreta: valora a exactitude.',
+          'Acordade os pasos e respectádeos.',
+        ],
+        theirBadDay:
+          'Critica, distánciase e sinala cada erro. Pregunta que nivel espera e acordádeo con calma.',
+        clash:
+          'Ti coidas a relación e esa persoa a calidade: pode que sintas que te xulga, e que pense que evitas os puntos difíciles.',
+        complement: 'Paciencia e rigor: traballo coidado e ben feito nun bo ambiente.',
+      },
+    },
+    C: {
+      D: {
+        communicate: [
+          'Dálle primeiro a conclusión, e os detalles só se os pide.',
+          'Sé breve: unha páxina, non dez.',
+          'Acepta decidir co 80 % da información.',
+        ],
+        theirBadDay:
+          'Impaciéntase e quere unha resposta xa. Dálle hoxe a túa mellor resposta e di que confirmarás despois.',
+        clash: 'A túa necesidade de certeza e a súa urxencia por decidir.',
+        complement: 'Esa persoa empuxa a actuar e ti asegúraste de que sexa o correcto.',
+      },
+      I: {
+        communicate: [
+          'Pon máis calidez: comeza pola persoa e despois os datos.',
+          'Non tombes as súas ideas: propón como melloralas.',
+          'Que sexa breve e visual.',
+        ],
+        theirBadDay:
+          'Dispérsase, dramatiza ou dóenlle as críticas. Recoñece primeiro o bo e despois expón o punto que máis importa.',
+        clash: 'A súa improvisación e o teu método: ti ves caos e esa persoa ve frialdade.',
+        complement: 'Esa persoa achega entusiasmo e contactos; ti, orde e calidade.',
+      },
+      S: {
+        communicate: [
+          'Interésate por como está, non só pola tarefa.',
+          'Explica os cambios paso a paso.',
+          'Pide a súa opinión: non sempre a dá se non lla piden.',
+        ],
+        theirBadDay:
+          'Queda en silencio e acepta sen convencemento. Pregúntalle en privado e dálle tempo para responder.',
+        clash:
+          'Poucos choques, porque o ritmo é tranquilo nas dúas partes. O risco é que ninguén saque os temas incómodos.',
+        complement: 'Método e paciencia: traballo fiable e constante no tempo.',
+      },
+      C: {
+        communicate: [
+          'Acordade os criterios antes de revisar os detalles.',
+          'Poñede un límite: abonda de análise, toca decidir.',
+          'Recoñecede o bo traballo, non só os erros.',
+        ],
+        theirBadDay:
+          'Critica e péchase, igual que poderías facer ti. Leva a conversa de volta aos feitos e a unha data límite.',
+        clash: 'Análise sen fin: dúas persoas perfeccionistas poden bloquearse.',
+        complement: 'Rigor e precisión: resultados moi sólidos.',
+      },
+    },
+  },
   notice:
     'Mindmap é unha ferramenta de reflexión persoal, non un test psicométrico validado. Os estilos describen tendencias, non capacidades nin tipos, e non se deben usar en procesos de selección nin diagnósticos. Afirmacións adaptadas en parte do International Personality Item Pool (dominio público).',
 };
