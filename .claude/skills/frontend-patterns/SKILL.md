@@ -76,7 +76,7 @@ different meanings.
 Concept: "a map of how you act". The **four-colour quadrant mark** (`welcomeMark()` in `chart.js`:
 C top-left, D top-right, S bottom-left, I bottom-right) is the one bold element: the result chart in
 small, stronger colours, its point taking a walk through the four quadrants (under five seconds, so no
-pause control; still under reduced motion) before settling in the centre. It opens the welcome screen
+pause control; still under reduced motion) before settling in the centre. Centred above the welcome's left-aligned text, it opens the welcome screen
 and becomes the result chart, whose frame spans the column like the bars, axis labels inside its
 edges. Everything else is quiet: cool neutral page, ink text, no cards,
 gradients, shadows or eyebrow labels.
