@@ -475,6 +475,113 @@ h1[tabindex='-1']:focus {
   margin-block-start: var(--space-2);
 }
 
+/* Communication: "Your colour" as four chips (native radios), then the pair blocks. */
+.colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+.colours legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font-weight: 700;
+}
+
+.colour {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  cursor: pointer;
+}
+
+.colour input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: var(--c-ink);
+}
+
+.colour:hover,
+.colour:has(:checked) {
+  border-color: var(--c-ink);
+}
+
+/* Checked: the radio's dot, a darker border and bold text; never the colour alone. */
+.colour:has(:checked) {
+  font-weight: 700;
+}
+
+.swatch {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border-radius: 50%;
+  forced-color-adjust: none;
+}
+
+.swatch-D {
+  background: var(--c-d);
+}
+
+.swatch-I {
+  background: var(--c-i);
+}
+
+.swatch-S {
+  background: var(--c-s);
+}
+
+.swatch-C {
+  background: var(--c-c);
+}
+
+.pairs {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.pairs > .button {
+  justify-self: start;
+}
+
+.pair {
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius);
+  padding-inline: var(--space-3);
+}
+
+.pair summary {
+  min-block-size: var(--target);
+  padding-block: var(--space-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pair[open] {
+  padding-block-end: var(--space-3);
+}
+
+.pair h3 {
+  margin-block: var(--space-3) 0;
+  font-size: var(--text-body);
+}
+
+.pair ul {
+  margin-block-start: var(--space-1);
+}
+
+.pair p {
+  margin-block-start: var(--space-1);
+}
+
 .notice {
   color: var(--c-muted);
   font-size: var(--text-small);

@@ -6,7 +6,7 @@ import { createQuiz } from './quiz.js';
 import { renderQuestion } from './screens/question.js';
 import { renderResult } from './screens/result.js';
 import { renderWelcome } from './screens/welcome.js';
-import { styleScores, toPercentages } from './scoring.js';
+import { defaultColour, resultFromPercentages, styleScores, toPercentages } from './scoring.js';
 import { encodeFragment, parseFragment, shareLink } from './share.js';
 
 const ADVANCE_DELAY = 300; // ms between choosing an answer and the next statement
@@ -17,6 +17,7 @@ const state = {
   lang: pickLanguage(navigator.languages ?? []),
   dict: null,
   quiz: null,
+  colour: null, // "Your colour" on the result screen; kept across a language switch
   screen: null, // what the current render returned: { focus, dispose? }
   render: null, // re-renders the current screen in the current language
 };
@@ -82,6 +83,7 @@ function onBack() {
 function finish() {
   const percentages = toPercentages(styleScores(state.quiz.answers));
   state.quiz = null;
+  state.colour = defaultColour(resultFromPercentages(percentages), percentages);
   history.replaceState(null, '', `#${encodeFragment(percentages)}`);
   showResult(percentages, { shared: false, focus: true });
 }
@@ -93,6 +95,10 @@ function showResult(percentages, { shared, focus }) {
         percentages,
         shared,
         url: location.href,
+        colour: state.colour,
+        onColour: (colour) => {
+          state.colour = colour;
+        },
         onShare: () => shareLink(location.href, state.dict.ui.result.shareTitle),
         onRestart: restart,
       }),
@@ -117,6 +123,7 @@ function route({ focus }) {
   const percentages = parseFragment(location.hash);
   if (percentages) {
     state.quiz = null;
+    state.colour = null;
     updateLeaveGuard();
     showResult(percentages, { shared: true, focus });
     return;

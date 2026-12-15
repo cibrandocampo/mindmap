@@ -1,5 +1,6 @@
-// Result screen: the result in words, the chart, the four percentages, what the style means, the four
-// styles, the notice and the actions. `shared` is a result opened from someone else's link.
+// Result screen: the result in words, the chart, the four percentages, the good and the bad day, how
+// to communicate with each colour, the four colours, the notice and the actions. `shared` is a result
+// opened from someone else's link: it leads with how to communicate with that person.
 import { renderChart, svg } from '../chart.js';
 import { t } from '../i18n.js';
 import { STYLES } from '../questions.js';
@@ -7,14 +8,26 @@ import { resultFromPercentages } from '../scoring.js';
 
 const NBSP = String.fromCharCode(0xa0);
 
-/** The result in words: a style name, "Between A and B" or the balanced title. */
+/** A style as "Red · Dominance". */
+export function styleLabel(dict, style) {
+  const { colour, name } = dict.styles[style];
+  return t(dict, 'ui.styleLabel', { colour, name });
+}
+
+/** The result in words: a style label, "Between A and B" or the balanced title. */
 export function resultTitle(dict, result) {
   if (result.kind === 'balanced') return dict.results.balanced.title;
   if (result.kind === 'between') {
-    const [a, b] = result.styles.map((style) => dict.styles[style].name);
+    const [a, b] = result.styles.map((style) => styleLabel(dict, style));
     return t(dict, 'results.between', { a, b });
   }
-  return dict.styles[result.style].name;
+  return styleLabel(dict, result.style);
+}
+
+/** The styles a result is made of: one, two, or all four when balanced. */
+function stylesOf(result) {
+  if (result.kind === 'balanced') return STYLES;
+  return result.kind === 'between' ? result.styles : [result.style];
 }
 
 function el(name, text, className) {
@@ -52,7 +65,7 @@ function bars(dict, percentages) {
       svg('rect', { width: percentages[style], height: 4, class: `fill-${style}` }),
     );
     item.append(
-      el('span', dict.styles[style].name, 'bar-name'),
+      el('span', styleLabel(dict, style), 'bar-name'),
       el('span', `${percentages[style]}%`, 'bar-value'),
       bar,
     );
@@ -61,23 +74,36 @@ function bars(dict, percentages) {
   return ul;
 }
 
-/** What the result means, by kind. */
+/** What the result means, by kind: the description, then the good day and the bad day. */
 function explanation(dict, result) {
   if (result.kind === 'balanced') return [];
-  if (result.kind === 'between') {
-    return result.styles.flatMap((style) => [
-      el('h2', dict.styles[style].name),
-      el('p', dict.styles[style].description),
-    ]);
+  const { result: texts } = dict.ui;
+  if (result.kind === 'style') {
+    const style = dict.styles[result.style];
+    return [
+      el('h2', texts.yourStyle),
+      el('p', style.description),
+      el('h2', texts.goodDay),
+      list(style.goodDay),
+      el('h2', texts.badDay),
+      list(style.badDay),
+    ];
   }
-  const style = dict.styles[result.style];
+  // Between two styles: both descriptions, then each day with one list per style.
+  const day = (key) =>
+    result.styles.flatMap((style) => [
+      el('h3', styleLabel(dict, style)),
+      list(dict.styles[style][key]),
+    ]);
   return [
-    el('h2', dict.ui.result.yourStyle),
-    el('p', style.description),
-    el('h3', dict.ui.result.strengths),
-    list(style.strengths),
-    el('h3', dict.ui.result.watchOuts),
-    list(style.watchOuts),
+    ...result.styles.flatMap((style) => [
+      el('h2', styleLabel(dict, style)),
+      el('p', dict.styles[style].description),
+    ]),
+    el('h2', texts.goodDay),
+    ...day('goodDay'),
+    el('h2', texts.badDay),
+    ...day('badDay'),
   ];
 }
 
@@ -88,20 +114,101 @@ function lead(dict, result) {
   return styles.map((style) => el('p', dict.styles[style].tagline, 'lead'));
 }
 
-function fourStyles(dict) {
+function fourColours(dict) {
   const details = el('details', undefined, 'four-styles');
-  details.append(el('summary', dict.ui.result.fourStyles));
+  details.append(el('summary', dict.ui.result.fourColours));
   for (const style of STYLES) {
-    const { name, tagline, description } = dict.styles[style];
-    details.append(el('h3', name), el('p', tagline, 'lead'), el('p', description));
+    const { tagline, description } = dict.styles[style];
+    details.append(
+      el('h3', styleLabel(dict, style)),
+      el('p', tagline, 'lead'),
+      el('p', description),
+    );
   }
   return details;
 }
 
-export function renderResult(root, dict, { percentages, shared, url, onShare, onRestart }) {
+/** What `you` should know to communicate with `other`, as a disclosure titled "With Red · …". */
+function pairBlock(dict, you, other, open) {
+  const { result: texts } = dict.ui;
+  const pair = dict.pairs[you][other];
+  const details = el('details', undefined, 'pair');
+  details.open = open;
+  details.append(
+    el('summary', t(dict, 'ui.result.withColour', { label: styleLabel(dict, other) })),
+    el('h3', texts.pairCommunicate),
+    list(pair.communicate),
+    el('h3', texts.pairBadDay),
+    el('p', pair.theirBadDay),
+    el('h3', texts.pairClash),
+    el('p', pair.clash),
+    el('h3', texts.pairComplement),
+    el('p', pair.complement),
+  );
+  return details;
+}
+
+/**
+ * "Your colour" (four native radios: choosing only reveals content, so arrow keys moving the choice
+ * is expected) and the pair blocks for it. Changing the colour replaces only the blocks, so focus
+ * stays on the radio.
+ */
+function communication(dict, { result, shared, colour, onColour, onRestart }) {
+  const { result: texts } = dict.ui;
+  const section = el('section', undefined, 'communication stack');
+  const heading = el('h2', shared ? texts.communicateShared : texts.communicateHeading);
+  heading.id = 'communication-heading';
+  section.setAttribute('aria-labelledby', heading.id);
+
+  const fieldset = el('fieldset', undefined, 'colours');
+  fieldset.append(el('legend', texts.yourColour));
+  for (const style of STYLES) {
+    const input = el('input');
+    input.type = 'radio';
+    input.name = 'colour';
+    input.value = style;
+    input.checked = style === colour;
+    input.addEventListener('change', () => {
+      onColour(style);
+      showBlocks(style);
+    });
+    const swatch = el('span', undefined, `swatch swatch-${style}`);
+    swatch.setAttribute('aria-hidden', 'true');
+    const chip = el('label', undefined, 'colour');
+    chip.append(input, swatch, el('span', styleLabel(dict, style)));
+    fieldset.append(chip);
+  }
+
+  const blocks = el('div', undefined, 'pairs');
+  function showBlocks(you) {
+    if (!you) {
+      blocks.replaceChildren(
+        el('p', texts.pickColour),
+        button(texts.takeTest, 'button', onRestart),
+      );
+      return;
+    }
+    // Own result: how you communicate with each colour, the first open. Shared: with that person.
+    const others = shared ? stylesOf(result) : STYLES;
+    blocks.replaceChildren(
+      ...others.map((other, index) => pairBlock(dict, you, other, shared || index === 0)),
+    );
+  }
+  showBlocks(colour);
+
+  section.append(heading, fieldset, blocks);
+  return section;
+}
+
+export function renderResult(
+  root,
+  dict,
+  { percentages, shared, url, colour, onColour, onShare, onRestart },
+) {
   const { result: texts } = dict.ui;
   const result = resultFromPercentages(percentages);
   const label = resultTitle(dict, result);
+  const talk = communication(dict, { result, shared, colour, onColour, onRestart });
 
   const section = el('section', undefined, 'result stack');
 
@@ -113,12 +220,15 @@ export function renderResult(root, dict, { percentages, shared, url, onShare, on
 
   const title = el('h1', label);
   title.tabIndex = -1;
-  section.append(title, ...lead(dict, result), renderChart({ dict, percentages, result, label }));
+  section.append(title, ...lead(dict, result));
+  if (shared) section.append(talk);
   section.append(
+    renderChart({ dict, percentages, result, label }),
     el('h2', texts.scoresHeading),
     bars(dict, percentages),
     ...explanation(dict, result),
   );
+  if (!shared) section.append(talk);
 
   // Share: the live region exists from the start, so its later text is announced.
   const status = el('p', '', 'share-status');
@@ -127,7 +237,7 @@ export function renderResult(root, dict, { percentages, shared, url, onShare, on
   const actions = el('div', undefined, 'actions');
   actions.append(button(texts.share, shared ? 'button secondary' : 'button', share));
   if (!shared) actions.append(button(texts.takeAgain, 'button secondary', onRestart));
-  section.append(actions, status, manual, fourStyles(dict), el('p', dict.notice, 'notice'));
+  section.append(actions, status, manual, fourColours(dict), el('p', dict.notice, 'notice'));
 
   async function share() {
     const outcome = await onShare();

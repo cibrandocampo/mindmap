@@ -40,4 +40,17 @@ describe('quadrantMark', () => {
       'quadrant fill-C',
     ]);
   });
+
+  it.each([
+    ['D', 'top-right'],
+    ['I', 'bottom-right'],
+    ['S', 'bottom-left'],
+    ['C', 'top-left'],
+  ])('puts %s %s, as on the result chart', (style, corner) => {
+    const letter = [...quadrantMark().querySelectorAll('text')].find(
+      (l) => l.textContent === style,
+    );
+    const [x, y] = ['x', 'y'].map((a) => +letter.getAttribute(a));
+    expect(`${y < 100 ? 'top' : 'bottom'}-${x < 100 ? 'left' : 'right'}`).toBe(corner);
+  });
 });

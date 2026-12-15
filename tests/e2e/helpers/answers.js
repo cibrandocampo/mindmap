@@ -31,3 +31,9 @@ export async function answerAll(page, dict, pattern, options = {}) {
   await page.getByRole('button', { name: dict.ui.welcome.start }).click();
   await answerRange(page, dict, pattern, options);
 }
+
+/** A style as the result screen names it, e.g. "Red · Dominance". */
+export function styleLabel(dict, style) {
+  const { colour, name } = dict.styles[style];
+  return dict.ui.styleLabel.replace('{colour}', colour).replace('{name}', name);
+}

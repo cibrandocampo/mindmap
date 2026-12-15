@@ -23,6 +23,8 @@ Browser ──GET──► GitHub Pages (site/, served as is, under /mindmap/)
 
 - **No backend, no build, no runtime dependency.** The site is plain HTML, CSS and native ES modules.
 - **State lives in memory** for the life of the page. Reloading starts over (`CLAUDE.md` §7).
+  `main.js` holds the language, the quiz and `state.colour` ("Your colour": `defaultColour()` on
+  finishing, `null` on a shared link, kept across a language switch).
 - **Language**: first guess from `navigator.languages` (the first `gl`, `es` or `en`; English if
   none), then the selector. Not persisted and not in the URL.
 - **Result link**: finishing writes `#r=D-I-S-C` with `history.replaceState`; a valid fragment on

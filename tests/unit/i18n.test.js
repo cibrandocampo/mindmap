@@ -42,13 +42,38 @@ describe('the language files', () => {
     expect(DICTS[lang].scale).toHaveLength(5);
   });
 
-  it.each(LANGS)('%s describes every style with 4 strengths and 3 watch-outs', (lang) => {
+  it.each(LANGS)('%s describes every style: colour, name, texts, a good and a bad day', (lang) => {
     for (const style of STYLES) {
       const s = DICTS[lang].styles[style];
-      expect(Object.keys(s)).toEqual(['name', 'tagline', 'description', 'strengths', 'watchOuts']);
-      expect(s.strengths).toHaveLength(4);
-      expect(s.watchOuts).toHaveLength(3);
+      expect(Object.keys(s)).toEqual([
+        'colour',
+        'name',
+        'tagline',
+        'description',
+        'goodDay',
+        'badDay',
+      ]);
+      expect(s.goodDay).toHaveLength(3);
+      expect(s.badDay).toHaveLength(3);
     }
+  });
+
+  it.each(LANGS)('%s has a pair text for each colour with each colour, itself included', (lang) => {
+    const { pairs } = DICTS[lang];
+    expect(Object.keys(pairs)).toEqual(STYLES);
+    for (const you of STYLES) {
+      expect(Object.keys(pairs[you])).toEqual(STYLES);
+      for (const other of STYLES) {
+        const pair = pairs[you][other];
+        expect(Object.keys(pair)).toEqual(['communicate', 'theirBadDay', 'clash', 'complement']);
+        expect(pair.communicate).toHaveLength(3);
+      }
+    }
+  });
+
+  it.each(LANGS)('%s gives the four styles four different colours', (lang) => {
+    const colours = STYLES.map((style) => DICTS[lang].styles[style].colour);
+    expect(new Set(colours).size).toBe(4);
   });
 
   it.each(LANGS)('%s fills every placeholder the screens use', (lang) => {
@@ -57,6 +82,8 @@ describe('the language files', () => {
     expect(t(dict, 'results.between', { a: 'A', b: 'B' })).not.toMatch(/[{}]/);
     const vars = { D: 1, I: 2, S: 3, C: 4, result: 'R' };
     expect(t(dict, 'ui.result.chartDesc', vars)).not.toMatch(/[{}]/);
+    expect(t(dict, 'ui.styleLabel', { colour: 'C', name: 'N' })).not.toMatch(/[{}]/);
+    expect(t(dict, 'ui.result.withColour', { label: 'L' })).not.toMatch(/[{}]/);
   });
 });
 
@@ -103,7 +130,7 @@ describe('setLanguage', () => {
 
   it('returns deeply frozen dictionaries', () => {
     const dict = setLanguage('es');
-    expect(Object.isFrozen(dict.styles.D.strengths)).toBe(true);
+    expect(Object.isFrozen(dict.styles.D.goodDay)).toBe(true);
   });
 
   it('throws on an unknown language', () => {

@@ -38,7 +38,8 @@ different meanings.
 - `site/js/i18n.js`: `LANGS`, `pickLanguage(navigator.languages)` (first `gl`/`es`/`en` primary
   subtag, else `en`), `t(dict, 'dotted.key', vars)` (fills `{name}`; a missing key or value throws),
   `setLanguage(lang)` (sets `<html lang>` and the title, returns the deeply frozen dictionary).
-  Lists (`scale`, `strengths`, `watchOuts`) are read from the dictionary directly.
+  Lists (`scale`, `goodDay`, `badDay`, `pairs.X.Y.communicate`) are read from the dictionary
+  directly. Styles are shown as `ui.styleLabel` ("Red · Dominance"), never the bare name.
 - Every visible string comes from the dictionary, including `aria-label`, `<title>` and the chart's
   accessible description.
 - `tests/unit/i18n.test.js` fails if a key is missing, extra, out of order or empty in any language,
@@ -54,6 +55,13 @@ different meanings.
   current answer. Not radio inputs: here choosing *is* the action (it advances), and arrow keys on a
   radio group change the selection, which would advance on every arrow press. Keys `1`–`5` answer
   anywhere on the screen; focus moves to the new statement's heading.
+- **Buttons or radios**: `aria-pressed` buttons where choosing *advances* (the answers);
+  native radios in a `<fieldset>` + `<legend>` where choosing only *reveals* content ("Your colour":
+  `.colours` chips, radio visible with `accent-color`, checked state = dot + ink border + bold, a
+  decorative `.swatch`). Changing it replaces only the content it controls, so focus stays.
+- **Pair blocks**: `<details class="pair">` with the summary "With Red · Dominance" and h3 part
+  headings inside the content (never a heading inside `summary`); not exclusive, so blocks can be
+  compared.
 - Progress: a native `<progress>` named "Statement 7 of 32" plus the visible "7 / 32" (hidden from
   assistive tech, the bar already says it). Never focus the `<progress>`.
 - Back works from every statement but the first (where it is `disabled`); changing an earlier
@@ -66,7 +74,7 @@ different meanings.
 ## Visual system
 
 Concept: "a map of how you act". The **four-colour quadrant mark** (`quadrantMark()` in `chart.js`:
-D top-left, I top-right, S bottom-right, C bottom-left) is the one bold element; it opens the welcome
+C top-left, D top-right, S bottom-left, I bottom-right) is the one bold element; it opens the welcome
 screen and becomes the result chart. Everything else is quiet: cool neutral page, ink text, no cards,
 gradients, shadows or eyebrow labels.
 
