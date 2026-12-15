@@ -1,5 +1,10 @@
 # Mindmap — a result about communicating with the other colours
 
+> **Implemented** (2026-12-15) on `feat/communication-result`, tasks T010–T014. Deviations: the own
+> result keeps "Your style" with the description before the good/bad day; the shared empty state
+> repeats "Take the test" beside the prompt; the shared view still addresses the reader as if the
+> result were theirs (pre-existing, issue #3).
+
 ## Context
 
 The first version (`docs/plans/first-version.md`, live at `https://cibrandocampo.github.io/mindmap/`)

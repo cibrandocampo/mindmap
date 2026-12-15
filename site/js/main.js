@@ -114,7 +114,6 @@ function clearFragment() {
 function restart() {
   clearFragment();
   state.quiz = null;
-  state.colour = null;
   updateLeaveGuard();
   showWelcome({ focus: true });
 }

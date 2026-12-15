@@ -20,16 +20,27 @@ are local (git-ignored), so a fresh clone does not have them.
 - **Nothing stored, nothing sent** (2026-12): no storage APIs, no third-party origins, no analytics.
   **Why**: a product requirement from the start; reloading forgets everything.
 - **Result geometry** (2026-12): the result is decided on integer percentages, not floats:
-  `x = I+S−D−C`, `y = D+I−S−C` (−200…200); balanced when x² + y² < 30² (radius 0.15, exclusive);
+  `x = D+I−S−C` (active +), `y = D+C−I−S` (task +), −200…200; balanced when x² + y² < 30² (radius 0.15, exclusive);
   exactly on an axis → "between" the two neighbouring styles. **Why**: with floats, 60-50-30-20 gives
   x = 2.8e-17 instead of 0 and an "on the axis" result would land in a quadrant at random.
+- **Chart quarter turn** (2026-12, T010): C D on top, S I below (the first version had D I on top).
+  A rotation keeps every result's kind and styles, so old share links read the same; a unit test
+  checks the whole 0…100 step-10 grid against the first rule. "Between" pairs name the styles in
+  reading order (C-D, D-I, S-I, C-S).
+- **Colour names** (2026-12): styles are shown as "Red · Dominance" (`ui.styleLabel`), the colours
+  people already use for DISC. Strengths/watch-outs gave way to good day / bad day.
+- **Pairs from your side** (2026-12): `pairs[you][other]`, 16 including same colour, not symmetric.
+  The other person never gets a gendered word in gl/es ("esa persona", verbs).
+- **Your colour** (2026-12): own result starts on your style (between: higher %, reading order on a
+  tie; balanced: highest %, D I S C order); a shared one starts empty. `state.colour` in memory only,
+  kept across a language switch.
 - **Share link** (2026-12): `#r=D-I-S-C`, the four integer percentages only, one canonical spelling
   (no leading zeros, nothing extra). A fragment, not a query string: browsers never send it to the
   server, so sharing keeps "nothing sent". Opened links show the result as shared, in the reader's
   language.
 - **Answers as buttons, not radios** (2026-12): a `role="group"` of five `aria-pressed` buttons.
   **Why**: choosing advances to the next statement; on a radio group, arrow keys change the selection
-  and would advance on every press.
+  and would advance on every press. "Your colour" *is* native radios: choosing only reveals content.
 - **Texts as ES modules** (2026-12): `site/i18n/*.js` export objects, not JSON files. **Why**: JSON
   module imports are only newly Baseline (2025) and `fetch` would be a request to keep track of.
 - **Back on the first statement** (2026-12): `disabled`, not a way back to the welcome screen: the
@@ -45,6 +56,11 @@ are local (git-ignored), so a fresh clone does not have them.
   resolves at once. Throw until the element exists.
 - **Focus on headings**: screens move focus to their `<h1>` (`tabindex="-1"`); after keyboard use
   Chromium draws `:focus-visible` on it, so `h1[tabindex='-1']:focus` has no outline.
+- **Stale `web` bind mount**: a checkout that deletes and recreates `site/` (switching branches after
+  a merge) leaves nginx serving an empty directory (403/404; every E2E times out). Run
+  `docker compose -f dev/docker-compose.yml up -d --force-recreate web`.
+- **Pre-commit checks the whole tree**: the hook runs format/lint over unstaged files too; to commit
+  one task while another is in progress, `git stash push --keep-index` first.
 
 ## Environment
 
@@ -65,3 +81,6 @@ are local (git-ignored), so a fresh clone does not have them.
   `feat/first-version` (welcome, 32 statements, result with chart and sharing, three languages, CI
   and the Pages workflow). Pending with the maintainer: wording review in gl/es/en, a look on a real
   phone (share sheet), enabling Pages ("GitHub Actions" source) and branch protection.
+- **Communication result** (2026-12): plan `docs/plans/communication-result.md` on
+  `feat/communication-result` (quarter turn, colours, good/bad day, 16 pairs, Your colour). Pending:
+  wording review of the new texts in gl/es/en; issue #3 (shared view speaks as if it were yours).
