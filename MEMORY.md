@@ -9,8 +9,11 @@ are local (git-ignored), so a fresh clone does not have them.
 
 - **Answer format** (2026-12): one statement per screen, agreement on a 1–5 scale. **Why**: easier to
   translate faithfully into three languages and to score than "most / least like me" word groups.
-- **Original questions** (2026-12): items are written for Mindmap, not taken from commercial DISC
-  tests or other repositories. **Why**: licensing, and control over the three translations.
+- **Item source** (2026-12): half of the 32 statements are adapted from the IPIP (public domain, may
+  be edited and translated freely), half written for Mindmap; Galician and Spanish translations are
+  Mindmap's own, never a third party's (a user-supplied reference test had IPIP items in its own
+  Spanish wording). **Why**: some research grounding without licence risk, and control over the
+  professional, non-invasive tone the user asked for.
 - **Vanilla JS, no build** (2026-12): plain HTML, CSS and ES modules served as is by GitHub Pages;
   tooling only for lint and tests, all in Docker. **Why**: a one-page test does not need a framework
   or a bundler, and no runtime dependency means nothing to update or audit in production.

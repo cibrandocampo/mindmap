@@ -31,11 +31,18 @@ different meanings.
 
 ## i18n
 
-- One file per language: `site/i18n/gl.json`, `es.json`, `en.json`, same keys in the same order.
-  Questions and result texts live there too (`disc-model`).
-- Every visible string goes through the i18n module, including `aria-label`, `<title>` and the chart's
-  accessible description. `<html lang>` follows the chosen language.
-- A unit test fails if a key is missing or empty in any language.
+- One ES module per language: `site/i18n/gl.js`, `es.js`, `en.js`, each `export default { ui, scale,
+  questions, styles, results, notice }` with the same keys in the same order. Questions (by id
+  `q01`–`q32`) and result texts live there too (`disc-model`). Not JSON: JSON module imports are
+  Baseline 2025 (newly available, not widely until late 2027) and `fetch` would need `connect-src`.
+- `site/js/i18n.js`: `LANGS`, `pickLanguage(navigator.languages)` (first `gl`/`es`/`en` primary
+  subtag, else `en`), `t(dict, 'dotted.key', vars)` (fills `{name}`; a missing key or value throws),
+  `setLanguage(lang)` (sets `<html lang>` and the title, returns the deeply frozen dictionary).
+  Lists (`scale`, `strengths`, `watchOuts`) are read from the dictionary directly.
+- Every visible string comes from the dictionary, including `aria-label`, `<title>` and the chart's
+  accessible description.
+- `tests/unit/i18n.test.js` fails if a key is missing, extra, out of order or empty in any language,
+  or a placeholder the screens use cannot be filled.
 - Galician follows the current RAG norm; Spanish is neutral (peninsular spelling); English is plain
   British or American, consistent within the file. Use gender-neutral wording where the language
   allows it.

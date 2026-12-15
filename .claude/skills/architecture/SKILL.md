@@ -11,18 +11,17 @@ description: Architecture of Mindmap (a static, client-only DISC test: no backen
 Browser ──GET──► GitHub Pages (site/, served as is)
    │
    └─ index.html ─► js/main.js (ES module)
-         ├─ i18n      picks gl / es / en, renders texts         ◄── i18n/*.json (static)
+         ├─ i18n      picks gl / es / en, looks texts up        ◄── i18n/*.js (static ES modules)
          ├─ questions the item bank: id, style, reversed?, text per language
          ├─ quiz      one question at a time, answers in memory only
-         ├─ scoring   answers → D, I, S, C → (x, y)               pure functions
+         ├─ scoring   answers → D, I, S, C % → kind + (x, y)      pure functions
          └─ chart     SVG quadrant chart with the point
 ```
 
 - **No backend, no build, no runtime dependency.** The site is plain HTML, CSS and native ES modules.
 - **State lives in memory** for the life of the page. Reloading starts over (`CLAUDE.md` §7).
-- **Language**: chosen by the user, first guess from `navigator.languages` (gl → es → en fallback);
-  not persisted. It may be reflected in the URL (`?lang=gl`) if a plan decides so — a URL is not
-  storage.
+- **Language**: first guess from `navigator.languages` (the first `gl`, `es` or `en`; English if
+  none), then the selector. Not persisted and not in the URL.
 - **Pure core**: `scoring` and the chart's geometry take data and return data; they never touch the
   DOM, so they are unit-tested directly.
 - **Deploy**: GitHub Actions publishes `site/` to Pages on every push to `main` (`ci` skill).

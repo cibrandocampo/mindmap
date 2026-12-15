@@ -9,9 +9,12 @@ description: The DISC model as Mindmap uses it — the four styles, the chart's 
 
 DISC comes from William Marston's *Emotions of Normal People* (1928): four behavioural styles on two
 axes. The theory is public; commercial instruments built on it (Everything DiSC®, which is a Wiley
-trademark, and others) are not. **Mindmap's questions and texts are original**: never copy items or
-result texts from a commercial test or from another repository, and never use the "DiSC" spelling or
-brand names.
+trademark, and others) are not. **Mindmap's statements are adapted from the International Personality
+Item Pool (IPIP) or written for Mindmap**, and its result texts are its own. The IPIP is in the public
+domain: items may be copied, edited and translated for any purpose (https://ipip.ori.org/,
+https://ipip.ori.org/newPermission.htm). Translations into Galician and Spanish are Mindmap's own;
+translations listed on the IPIP site are not used. Never copy items or texts from a commercial test,
+or a third party's selection or translation, and never use the "DiSC" spelling or brand names.
 
 | Style | Gl / Es / En | Pace | Focus |
 |---|---|---|---|

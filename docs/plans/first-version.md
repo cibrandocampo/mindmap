@@ -4,8 +4,8 @@
 
 Mindmap is a DISC personality test that runs entirely in the browser (see `CLAUDE.md`). The
 repository holds only the Claude workflow so far: no site, no toolchain, no CI. This plan delivers
-the first usable version: the toolchain, an original bank of statements in Galician, Spanish and
-English, the scoring, the X/Y quadrant chart, the result page with a shareable link, and the
+the first usable version: the toolchain, a bank of statements (adapted from the IPIP or written
+for Mindmap) in Galician, Spanish and English, the scoring, the X/Y quadrant chart, the result page with a shareable link, and the
 deploy to GitHub Pages.
 
 ## Decisions confirmed with the user
