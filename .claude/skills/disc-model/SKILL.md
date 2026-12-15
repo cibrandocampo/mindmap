@@ -26,21 +26,25 @@ or a third party's selection or translation, and never use the "DiSC" spelling o
 ## The chart
 
 ```
-                active / assertive (+y)
+                 task-focused (+y)
                         │
-         D              │              I
-   task ────────────────┼──────────────── people
+         C              │              D
+  measured ─────────────┼───────────── active
   (−x)                  │                 (+x)
-         C              │              S
+         S              │              I
                         │
-              measured / reserved (−y)
+                people-focused (−y)
 ```
 
-- **X**: task-oriented (−) ↔ people-oriented (+). **Y**: measured (−) ↔ active (+).
+- **X**: measured pace (−) ↔ active pace (+). **Y**: people-focused (−) ↔ task-focused (+).
 - The point's quadrant is the dominant style; its distance from the centre is how marked it is. A
   point near the centre is a balanced profile, and the result says so instead of forcing a label.
-- Mapping: `x = (I + S − D − C) / 2` and `y = (D + I − S − C) / 2` with each style in 0…1, both
+- Mapping: `x = (D + I − S − C) / 2` and `y = (D + C − I − S) / 2` with each style in 0…1, both
   axes in −1…1. Agreeing with everything raises all four styles equally and cancels out on the axes.
+- **Layout history**: the first version had D top-left, I top-right, S bottom-right, C bottom-left.
+  In 2026-12 the chart turned a quarter to the layout above. A rotation keeps both the distance from
+  the centre and which styles are neighbours, so every percentage set kept its kind and style(s).
+  Shared links stayed valid. A unit test checks this against the old rule.
 
 ## Questions
 
@@ -68,11 +72,12 @@ Pure functions in `site/js/scoring.js`:
   is the mean of its 8 items normalised to 0…1 (`(mean − 1) / 4`). A missing or invalid answer throws.
 - `toPercentages(scores)`: integers 0–100. **Percentages are the source of truth** for the result:
   a fresh result and a shared link (which carries only percentages) go through the same function.
-- `resultFromPercentages(p)` → `{ kind, position }`, deciding on integers `xn = I + S − D − C` and
-  `yn = D + I − S − C` (floats would miss an exact 0: 60-50-30-20 gives 2.8e-17):
+- `resultFromPercentages(p)` → `{ kind, position }`, deciding on integers `xn = D + I − S − C` and
+  `yn = D + C − I − S` (floats would miss an exact 0: 60-50-30-20 gives 2.8e-17):
   - `balanced` when `√(x² + y²) < BALANCED_RADIUS` (0.15, exclusive);
   - otherwise `style` by quadrant (D: x<0 y>0, I: x>0 y>0, S: x>0 y<0, C: x<0 y<0);
-  - exactly on an axis outside the radius: `between` the two neighbouring styles (D-I, I-S, S-C, D-C).
+  - exactly on an axis outside the radius: `between` the two neighbouring styles, in the chart's
+    reading order (left before right, top before bottom): C-D, D-I, S-I, C-S.
   `position` is `{ x: xn / 200, y: yn / 200 }`, for the chart.
 - Every kind has its own result text (balanced, between, each style): the i18n completeness test and
   the result screen tests cover them (`test-discipline`).

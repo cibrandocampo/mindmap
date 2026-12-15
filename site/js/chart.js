@@ -25,12 +25,12 @@ export function svg(name, attributes = {}) {
   return node;
 }
 
-// Quarter discs of the mark, in STYLES order: D top-left, I top-right, S bottom-right, C bottom-left.
+// Quarter discs of the mark, in STYLES order: D top-right, I bottom-right, S bottom-left, C top-left.
 const MARK_QUADRANTS = [
-  ['D', 'M100 100 V8 A92 92 0 0 0 8 100 Z', 56, 56],
-  ['I', 'M100 100 H192 A92 92 0 0 0 100 8 Z', 144, 56],
-  ['S', 'M100 100 V192 A92 92 0 0 0 192 100 Z', 144, 144],
-  ['C', 'M100 100 H8 A92 92 0 0 0 100 192 Z', 56, 144],
+  ['D', 'M100 100 H192 A92 92 0 0 0 100 8 Z', 144, 56],
+  ['I', 'M100 100 V192 A92 92 0 0 0 192 100 Z', 144, 144],
+  ['S', 'M100 100 H8 A92 92 0 0 0 100 192 Z', 56, 144],
+  ['C', 'M100 100 V8 A92 92 0 0 0 8 100 Z', 56, 56],
 ];
 
 /** The decorative four-colour mark: a disc split in the four style quadrants, lettered. */
@@ -45,15 +45,16 @@ export function quadrantMark() {
   return root;
 }
 
-// Quadrants of the plot, in STYLES order, and where each letter sits (its outer corner).
+// Quadrants of the plot, in STYLES order (D top-right, I bottom-right, S bottom-left, C top-left),
+// and where each letter sits (its outer corner).
 const LEFT = CHART.padding;
 const MID = CHART.size / 2;
 const HALF = PLOT / 2;
 const QUADRANTS = [
-  ['D', LEFT, LEFT, 'start', LEFT + 16, LEFT + 34],
-  ['I', MID, LEFT, 'end', LEFT + PLOT - 16, LEFT + 34],
-  ['S', MID, MID, 'end', LEFT + PLOT - 16, LEFT + PLOT - 16],
-  ['C', LEFT, MID, 'start', LEFT + 16, LEFT + PLOT - 16],
+  ['D', MID, LEFT, 'end', LEFT + PLOT - 16, LEFT + 34],
+  ['I', MID, MID, 'end', LEFT + PLOT - 16, LEFT + PLOT - 16],
+  ['S', LEFT, MID, 'start', LEFT + 16, LEFT + PLOT - 16],
+  ['C', LEFT, LEFT, 'start', LEFT + 16, LEFT + 34],
 ];
 const VIEW_MARGIN = 14; // room for the point at the plot's edge
 
@@ -105,11 +106,11 @@ export function renderChart({ dict, percentages, result, label }) {
   const figure = document.createElement('figure');
   figure.className = 'chart';
   figure.append(
-    paragraph(axes.active, 'axis axis-top'),
-    paragraph(axes.task, 'axis axis-left'),
+    paragraph(axes.task, 'axis axis-top'),
+    paragraph(axes.measured, 'axis axis-left'),
     image,
-    paragraph(axes.people, 'axis axis-right'),
-    paragraph(axes.measured, 'axis axis-bottom'),
+    paragraph(axes.active, 'axis axis-right'),
+    paragraph(axes.people, 'axis axis-bottom'),
   );
   return figure;
 }

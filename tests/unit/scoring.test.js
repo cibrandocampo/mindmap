@@ -70,27 +70,27 @@ describe('resultFromPercentages', () => {
   });
 
   it.each([
-    ['D', { x: -0.5, y: 0.5 }],
-    ['I', { x: 0.5, y: 0.5 }],
-    ['S', { x: 0.5, y: -0.5 }],
-    ['C', { x: -0.5, y: -0.5 }],
+    ['D', { x: 0.5, y: 0.5 }],
+    ['I', { x: 0.5, y: -0.5 }],
+    ['S', { x: -0.5, y: -0.5 }],
+    ['C', { x: -0.5, y: 0.5 }],
   ])('places a pure %s profile in its quadrant', (style, position) => {
     expect(resultOf(pure(style))).toEqual({ kind: 'style', style, position });
   });
 
   it('is "between" two styles exactly on an axis, even where floats would miss zero', () => {
-    // As floats, (0.5 + 0.3 − 0.6 − 0.2) / 2 is 2.8e-17, not 0.
+    // As floats, (0.6 + 0.2 − 0.5 − 0.3) / 2 is 2.8e-17, not 0.
     expect(resultFromPercentages({ D: 60, I: 50, S: 30, C: 20 })).toEqual({
       kind: 'between',
       styles: ['D', 'I'],
-      position: { x: 0, y: 0.3 },
+      position: { x: 0.3, y: 0 },
     });
   });
 
   it.each([
-    [{ D: 20, I: 30, S: 50, C: 60 }, ['S', 'C']],
-    [{ D: 30, I: 60, S: 60, C: 30 }, ['I', 'S']],
-    [{ D: 60, I: 30, S: 30, C: 60 }, ['D', 'C']],
+    [{ D: 20, I: 30, S: 50, C: 60 }, ['C', 'S']],
+    [{ D: 30, I: 60, S: 60, C: 30 }, ['S', 'I']],
+    [{ D: 60, I: 30, S: 30, C: 60 }, ['C', 'D']],
   ])('names the neighbouring pair on each half-axis (%o)', (p, styles) => {
     expect(resultFromPercentages(p)).toMatchObject({ kind: 'between', styles });
   });
@@ -100,16 +100,50 @@ describe('resultFromPercentages', () => {
   });
 
   it('treats the balanced radius as exclusive', () => {
-    // xn = 0, yn = 30: distance exactly BALANCED_RADIUS → not balanced.
+    // xn = 30, yn = 0: distance exactly BALANCED_RADIUS → not balanced.
     const p = { D: 60, I: 50, S: 45, C: 35 };
     expect(resultFromPercentages(p)).toMatchObject({
       kind: 'between',
-      position: { x: 0, y: 0.15 },
+      position: { x: 0.15, y: 0 },
     });
   });
 
   it('is balanced just inside the radius', () => {
-    // xn = 8, yn = 28: 64 + 784 < 900.
+    // xn = 28, yn = −8: 784 + 64 < 900.
     expect(resultFromPercentages({ D: 50, I: 54, S: 40, C: 36 }).kind).toBe('balanced');
+  });
+
+  // The layout changed in 2026-12 (C D on top, S I below). The first version's rule, kept here
+  // verbatim, proves the quarter turn changed no one's result: same kind and same style(s), and the
+  // position is the old one turned (x_new = y_old, y_new = −x_old).
+  function firstVersionResult(p) {
+    const xn = p.I + p.S - p.D - p.C;
+    const yn = p.D + p.I - p.S - p.C;
+    const quadrants = { '-1,1': 'D', '1,1': 'I', '1,-1': 'S', '-1,-1': 'C' };
+    if (xn * xn + yn * yn < 900) return { kind: 'balanced', xn, yn };
+    if (xn !== 0 && yn !== 0)
+      return { kind: 'style', style: quadrants[`${Math.sign(xn)},${Math.sign(yn)}`], xn, yn };
+    const styles = xn === 0 ? (yn > 0 ? ['D', 'I'] : ['S', 'C']) : xn > 0 ? ['I', 'S'] : ['D', 'C'];
+    return { kind: 'between', styles, xn, yn };
+  }
+
+  it('gives every result the same kind and style(s) as before the quarter turn', () => {
+    const steps = Array.from({ length: 11 }, (_, i) => i * 10);
+    let checked = 0;
+    for (const D of steps)
+      for (const I of steps)
+        for (const S of steps)
+          for (const C of steps) {
+            const p = { D, I, S, C };
+            const now = resultFromPercentages(p);
+            const before = firstVersionResult(p);
+            expect(now.kind).toBe(before.kind);
+            if (now.kind === 'style') expect(now.style).toBe(before.style);
+            if (now.kind === 'between') expect(new Set(now.styles)).toEqual(new Set(before.styles));
+            expect(now.position.x).toBe(before.yn / 200);
+            expect(now.position.y).toBe(-before.xn / 200 || 0);
+            checked += 1;
+          }
+    expect(checked).toBe(11 ** 4);
   });
 });

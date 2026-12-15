@@ -50,11 +50,11 @@ test('Take it again forgets the result and starts over', async ({ page }) => {
 });
 
 test('a shared link shows the result as shared, on the side its numbers give', async ({ page }) => {
-  await page.goto('./#r=90-60-10-20'); // x = 60+10−90−20 < 0 (task), y = 90+60−10−20 > 0 (active): D
+  await page.goto('./#r=90-60-10-20'); // x = 90+60−10−20 > 0 (active), y = 90+20−60−10 > 0 (task): D
   await expect(page.getByText(texts.sharedBanner)).toBeVisible();
   await expect(heading(page)).toHaveText(en.styles.D.name);
   const point = page.locator('.chart .point');
-  expect(Number(await point.getAttribute('cx'))).toBeLessThan(200);
+  expect(Number(await point.getAttribute('cx'))).toBeGreaterThan(200); // D is top-right
   expect(Number(await point.getAttribute('cy'))).toBeLessThan(200);
   await expect(page.getByRole('button', { name: texts.takeAgain })).toHaveCount(0);
   await page.getByRole('button', { name: texts.takeTest }).click();

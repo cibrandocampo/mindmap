@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import en from '../../site/i18n/en.js';
-import { renderChart, toSvgPoint } from '../../site/js/chart.js';
+import { CHART, renderChart, toSvgPoint } from '../../site/js/chart.js';
 import { resultFromPercentages } from '../../site/js/scoring.js';
 
 const PERCENTAGES = { D: 90, I: 60, S: 10, C: 20 };
@@ -59,15 +59,37 @@ describe('renderChart', () => {
     expect(+zone.getAttribute('r')).toBeCloseTo(edge.cx - centre.cx, 9);
   });
 
-  it('labels the four ends of the axes', () => {
+  it('labels the four ends of the axes: task on top, measured left, active right, people below', () => {
     const { figure } = render();
     const { axes } = en.ui.result;
-    expect([...figure.querySelectorAll('.axis')].map((a) => a.textContent)).toEqual([
-      axes.active,
+    const label = (side) => figure.querySelector(`.axis-${side}`).textContent;
+    expect(['top', 'left', 'right', 'bottom'].map(label)).toEqual([
       axes.task,
-      axes.people,
       axes.measured,
+      axes.active,
+      axes.people,
     ]);
+  });
+
+  it.each([
+    ['D', 'top-right', { D: 100, I: 0, S: 0, C: 0 }],
+    ['I', 'bottom-right', { D: 0, I: 100, S: 0, C: 0 }],
+    ['S', 'bottom-left', { D: 0, I: 0, S: 100, C: 0 }],
+    ['C', 'top-left', { D: 0, I: 0, S: 0, C: 100 }],
+  ])('draws %s %s, where a pure %s profile lands, with its letter inside', (style, corner, p) => {
+    const { image } = render(p);
+    const rect = image.querySelector(`.quadrant.fill-${style}`);
+    const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((a) => +rect.getAttribute(a));
+    const mid = CHART.size / 2;
+    expect([x < mid ? 'left' : 'right', y < mid ? 'top' : 'bottom'].reverse().join('-')).toBe(
+      corner,
+    );
+    const inside = ({ cx, cy }) => cx > x && cx < x + w && cy > y && cy < y + h;
+    expect(inside(toSvgPoint(resultFromPercentages(p).position))).toBe(true);
+    const letter = [...image.querySelectorAll('.quadrant-letter')].find(
+      (l) => l.textContent === style,
+    );
+    expect(inside({ cx: +letter.getAttribute('x'), cy: +letter.getAttribute('y') })).toBe(true);
   });
 
   it('sets positions as attributes, never as inline style', () => {
