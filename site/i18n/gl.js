@@ -21,15 +21,12 @@ export default {
       back: 'Atrás',
     },
     result: {
-      sharedBanner: 'Este é un resultado que alguén compartiu contigo.',
       yourStyle: 'O teu estilo',
       scoresHeading: 'As túas puntuacións',
       share: 'Compartir',
-      shareTitle: 'O meu resultado DISC en Mindmap',
       copied: 'Ligazón copiada',
-      copyLabel: 'Copia esta ligazón para compartir o teu resultado',
+      copyFailed: 'Non se puido copiar. Copia o enderezo da barra do navegador: funciona igual.',
       takeAgain: 'Repetir o test',
-      takeTest: 'Facer o test',
       chartTitle: 'A túa posición no gráfico DISC',
       chartDesc:
         'Dominancia {D} %, Influencia {I} %, Estabilidade {S} %, Conciencia {C} %. Resultado: {result}.',

@@ -4,7 +4,6 @@ import en from '../../site/i18n/en.js';
 import gl from '../../site/i18n/gl.js';
 import { renderResult, resultTitle, styleLabel } from '../../site/js/screens/result.js';
 
-const URL = 'http://localhost/mindmap/#r=90-60-10-20';
 const STYLE = { D: 90, I: 60, S: 10, C: 20 }; // Dominance
 const BALANCED = { D: 50, I: 50, S: 50, C: 50 };
 const BETWEEN = { D: 60, I: 50, S: 30, C: 20 }; // on the horizontal axis: D and I
@@ -16,9 +15,7 @@ function render(percentages, options = {}, dict = en) {
   document.body.append(root);
   const props = {
     percentages,
-    shared: false,
-    url: URL,
-    colour: options.shared ? null : 'D',
+    colour: 'D',
     onColour: vi.fn(),
     onShare: vi.fn(),
     onRestart: vi.fn(),
@@ -135,61 +132,25 @@ describe('renderResult', () => {
     expect(texts('.notice')).toEqual([en.notice]);
   });
 
-  it('own result: Share and Take it again, no banner', () => {
-    const { root, buttonNamed, props } = render(STYLE);
-    expect(root.querySelector('.shared-banner')).toBeNull();
-    expect(buttonNamed(en.ui.result.takeTest)).toBeUndefined();
+  it('ends with Share and Take it again', () => {
+    const { buttonNamed, props } = render(STYLE);
     buttonNamed(en.ui.result.takeAgain).click();
     expect(props.onRestart).toHaveBeenCalledTimes(1);
-    expect(buttonNamed(en.ui.result.share)).toBeDefined();
+    buttonNamed(en.ui.result.share).click();
+    expect(props.onShare).toHaveBeenCalledTimes(1);
   });
 
-  it('shared result: the banner with Take the test, and no Take it again', () => {
-    const { root, buttonNamed, props } = render(STYLE, { shared: true });
-    expect(root.querySelector('.shared-banner p').textContent).toBe(en.ui.result.sharedBanner);
-    expect(buttonNamed(en.ui.result.takeAgain)).toBeUndefined();
-    buttonNamed(en.ui.result.takeTest).click();
-    expect(props.onRestart).toHaveBeenCalledTimes(1);
-  });
-
-  it('announces "Link copied" in a live region, again on a second copy', async () => {
-    const { root, buttonNamed } = render(STYLE, { onShare: vi.fn().mockResolvedValue('copied') });
+  it.each([
+    ['copied', true, en.ui.result.copied],
+    ['could not copy', false, en.ui.result.copyFailed],
+  ])('announces "%s" in a live region, again on a second press', async (_, copied, message) => {
+    const { root, buttonNamed } = render(STYLE, { onShare: vi.fn().mockResolvedValue(copied) });
     const status = root.querySelector('[role="status"]');
     expect(status.textContent).toBe('');
     buttonNamed(en.ui.result.share).click();
-    await vi.waitFor(() => expect(status.textContent).toBe(en.ui.result.copied));
+    await vi.waitFor(() => expect(status.textContent).toBe(message));
     buttonNamed(en.ui.result.share).click();
-    await vi.waitFor(() =>
-      expect(status.textContent).toBe(en.ui.result.copied + String.fromCharCode(0xa0)),
-    );
-  });
-
-  it('shows the link in a labelled, selected field when it cannot be shared or copied', async () => {
-    const { root, buttonNamed } = render(STYLE, { onShare: vi.fn().mockResolvedValue('manual') });
-    buttonNamed(en.ui.result.share).click();
-    const field = await vi.waitFor(() => {
-      const input = root.querySelector('#share-link');
-      if (!input) throw new Error('no field yet');
-      return input;
-    });
-    expect(field.readOnly).toBe(true);
-    expect(field.value).toBe(URL);
-    expect(root.querySelector(`label[for="${field.id}"]`).textContent).toBe(en.ui.result.copyLabel);
-    expect(document.activeElement).toBe(field);
-    expect([field.selectionStart, field.selectionEnd]).toEqual([0, URL.length]);
-  });
-
-  it('says nothing when the share sheet was used or closed', async () => {
-    for (const outcome of ['shared', 'cancelled']) {
-      const onShare = vi.fn().mockResolvedValue(outcome);
-      const { root, buttonNamed } = render(STYLE, { onShare });
-      buttonNamed(en.ui.result.share).click();
-      // Awaiting the same promise the screen awaits lets its handler run first.
-      await onShare.mock.results[0].value;
-      await Promise.resolve();
-      expect(root.querySelector('[role="status"]').textContent).toBe('');
-      expect(root.querySelector('#share-link')).toBeNull();
-    }
+    await vi.waitFor(() => expect(status.textContent).toBe(message + String.fromCharCode(0xa0)));
   });
 
   it('moves focus to the result heading', () => {
@@ -277,13 +238,6 @@ describe('communication', () => {
     const { root } = render(STYLE);
     const section = root.querySelector('.communication');
     expect(section.previousElementSibling.textContent).toBe(en.styles.D.badDay.join(''));
-  });
-
-  it('is left out of a shared result: it speaks from the reader’s colour, which is unknown', () => {
-    const { root, buttonNamed } = render(STYLE, { shared: true });
-    expect(root.querySelector('.communication')).toBeNull();
-    expect(radios(root)).toEqual([]);
-    expect(buttonNamed(en.ui.result.takeAgain)).toBeUndefined();
   });
 
   it('speaks the reader’s language', () => {

@@ -307,17 +307,6 @@ h1[tabindex='-1']:focus {
   color: var(--c-muted);
 }
 
-.shared-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 2px solid var(--c-line);
-  border-radius: var(--radius);
-}
-
 /* Chart: the plot spans the column, like the bars; the axis labels sit inside its edges and the
    point is drawn on a layer above them. All three share one grid cell. */
 .chart {
@@ -449,25 +438,6 @@ h1[tabindex='-1']:focus {
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-block-start: var(--space-5);
-}
-
-.share-manual {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.share-manual:empty {
-  display: none;
-}
-
-.share-manual input {
-  min-block-size: var(--target);
-  padding: var(--space-2);
-  border: 2px solid var(--c-line);
-  border-radius: var(--radius);
-  background: var(--c-surface);
-  color: var(--c-ink);
-  font: inherit;
 }
 
 .four-styles {

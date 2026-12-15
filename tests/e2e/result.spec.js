@@ -19,12 +19,11 @@ function heading(page) {
   return page.getByRole('heading', { level: 1 });
 }
 
-test('finishing the test shows the full result as your own', async ({ page }) => {
+test('finishing the test shows the full result', async ({ page }) => {
   await page.goto('./');
   await answerAll(page, en, favour('D'));
   await expect(heading(page)).toHaveText(styleLabel(en, 'D'));
   await expect(heading(page)).toBeFocused();
-  await expect(page.getByText(texts.sharedBanner)).toHaveCount(0);
   await expect(page.getByRole('img', { name: texts.chartTitle })).toBeVisible();
   await expect(page.locator('.bars li')).toHaveText([
     /Red · Dominance\s*75%/,
@@ -49,24 +48,33 @@ test('Take it again forgets the result and starts over', async ({ page }) => {
   );
 });
 
-test('a shared link shows the result as shared, on the side its numbers give', async ({ page }) => {
+test('a result link shows that result as your own, on the side its numbers give', async ({
+  page,
+}) => {
   await page.goto('./#r=90-60-10-20'); // x = 90+60−10−20 > 0 (extraversion), y = 90+20−60−10 > 0 (task): D
-  await expect(page.getByText(texts.sharedBanner)).toBeVisible();
   await expect(heading(page)).toHaveText(styleLabel(en, 'D'));
   const point = page.locator('.chart .point');
   expect(Number(await point.getAttribute('cx'))).toBeGreaterThan(200); // D is top-right
   expect(Number(await point.getAttribute('cy'))).toBeLessThan(200);
-  await expect(page.getByRole('button', { name: texts.takeAgain })).toHaveCount(0);
-  await page.locator('.shared-banner').getByRole('button', { name: texts.takeTest }).click();
+  await expect(page.getByRole('heading', { name: texts.communicateHeading })).toBeVisible();
+  await page.getByRole('button', { name: texts.takeAgain }).click();
   await expect(heading(page)).toHaveText(en.ui.welcome.title);
   await expect(page).toHaveURL(/\/mindmap\/$/);
 });
 
-test('a shared link opens in the reader’s own language', async ({ page }) => {
+test('reloading a result shows exactly the same page', async ({ page }) => {
+  await page.goto('./');
+  await answerAll(page, en, favour('D'));
+  const before = await page.locator('main').innerText();
+  await page.reload();
+  await expect(heading(page)).toHaveText(styleLabel(en, 'D'));
+  expect(await page.locator('main').innerText()).toBe(before);
+});
+
+test('a result link opens in the reader’s own language', async ({ page }) => {
   await page.goto('./#r=60-50-30-20');
   await page.getByRole('button', { name: 'Galego' }).click();
   await expect(heading(page)).toHaveText(`Entre ${styleLabel(gl, 'D')} e ${styleLabel(gl, 'I')}`);
-  await expect(page.getByText(gl.ui.result.sharedBanner)).toBeVisible();
 });
 
 test('a link changed while the page is open is followed', async ({ page }) => {
@@ -84,24 +92,36 @@ for (const hash of ['#r=999', '#r=1-2-3', '#r=050-50-50-50', '#anything']) {
   });
 }
 
-test.describe('sharing without a share sheet', () => {
+test.describe('Share', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-  test.beforeEach(async ({ page }) => {
-    // Desktop Chromium may or may not offer navigator.share; take it away so the copy path runs.
-    await page.addInitScript(() => delete Navigator.prototype.share);
-  });
-
-  test('Share copies the link and says so', async ({ page }) => {
+  test('copies the link and says so, without opening a share sheet', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.shareCalls = 0;
+      Navigator.prototype.share = async () => {
+        window.shareCalls += 1;
+      };
+    });
     await page.goto('./');
     await answerAll(page, en, favour('D'));
     await page.getByRole('button', { name: texts.share }).click();
     await expect(page.getByRole('status')).toHaveText(texts.copied);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
     expect(page.url()).toMatch(/\/mindmap\/#r=75-25-25-25$/);
+    expect(await page.evaluate(() => window.shareCalls)).toBe(0);
   });
 
-  test('the copied link opens the same result as shared', async ({ page, context }) => {
+  test('when copying fails, says to copy the address instead', async ({ page }) => {
+    await page.addInitScript(() => {
+      Clipboard.prototype.writeText = () =>
+        Promise.reject(new DOMException('no', 'NotAllowedError'));
+    });
+    await page.goto('./#r=90-60-10-20');
+    await page.getByRole('button', { name: texts.share }).click();
+    await expect(page.getByRole('status')).toHaveText(texts.copyFailed);
+  });
+
+  test('the copied link opens the same result', async ({ page, context }) => {
     await page.goto('./');
     await answerAll(page, en, favour('D'));
     await page.getByRole('button', { name: texts.share }).click();
@@ -109,7 +129,7 @@ test.describe('sharing without a share sheet', () => {
     const link = await page.evaluate(() => navigator.clipboard.readText());
     const reader = await context.newPage();
     await reader.goto(link);
-    await expect(reader.getByText(texts.sharedBanner)).toBeVisible();
+    await expect(reader.getByRole('heading', { level: 1 })).toHaveText(styleLabel(en, 'D'));
     await expect(reader.locator('.bars li')).toHaveText([/75%/, /25%/, /25%/, /25%/]);
   });
 });
@@ -126,13 +146,12 @@ test.describe('at 320 px', () => {
   }
 });
 
-test('a result, shared and copied, stores, sends and violates nothing', async ({
+test('a result opened from its link and copied stores, sends and violates nothing', async ({
   page,
   baseURL,
   context,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.addInitScript(() => delete Navigator.prototype.share);
   const requests = trackRequests(page);
   const violations = await collectCspViolations(page);
   const errors = collectErrors(page);

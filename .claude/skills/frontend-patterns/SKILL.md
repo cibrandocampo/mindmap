@@ -61,7 +61,9 @@ different meanings.
   equal-width grid, radio visible with `accent-color`, checked state = dot + ink border + bold, a
   decorative `.swatch`). Changing it replaces only the content it controls, so focus stays.
 - **Pair**: one `.pair` block for the picked colour, seen from your own (`defaultColour()`), with h3
-  part headings. Only on your own result: a shared link does not know the reader's colour.
+  part headings.
+- **Share** copies the result's address to the clipboard and says so in a `role="status"` line; if
+  the copy fails, the same line says to copy the address from the browser bar. No share sheet.
 - Progress: a native `<progress>` named "Statement 7 of 32" plus the visible "7 / 32" (hidden from
   assistive tech, the bar already says it). Never focus the `<progress>`.
 - Back works from every statement but the first (where it is `disabled`); changing an earlier

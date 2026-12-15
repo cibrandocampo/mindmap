@@ -7,7 +7,7 @@ import { renderQuestion } from './screens/question.js';
 import { renderResult } from './screens/result.js';
 import { renderWelcome } from './screens/welcome.js';
 import { defaultColour, resultFromPercentages, styleScores, toPercentages } from './scoring.js';
-import { encodeFragment, parseFragment, shareLink } from './share.js';
+import { copyLink, encodeFragment, parseFragment } from './share.js';
 
 const ADVANCE_DELAY = 300; // ms between choosing an answer and the next statement
 const app = document.getElementById('app');
@@ -82,24 +82,24 @@ function onBack() {
 
 function finish() {
   const percentages = toPercentages(styleScores(state.quiz.answers));
-  state.quiz = null;
-  state.colour = defaultColour(resultFromPercentages(percentages), percentages);
   history.replaceState(null, '', `#${encodeFragment(percentages)}`);
-  showResult(percentages, { shared: false, focus: true });
+  showResult(percentages, { focus: true });
 }
 
-function showResult(percentages, { shared, focus }) {
+/** The result, the same whether just finished or opened from its link. */
+function showResult(percentages, { focus }) {
+  state.quiz = null;
+  state.colour = defaultColour(resultFromPercentages(percentages), percentages);
+  updateLeaveGuard();
   show(
     () =>
       renderResult(app, state.dict, {
         percentages,
-        shared,
-        url: location.href,
         colour: state.colour,
         onColour: (colour) => {
           state.colour = colour;
         },
-        onShare: () => shareLink(location.href, state.dict.ui.result.shareTitle),
+        onShare: () => copyLink(location.href),
         onRestart: restart,
       }),
     { focus },
@@ -110,7 +110,7 @@ function clearFragment() {
   history.replaceState(null, '', location.pathname + location.search);
 }
 
-/** Take it again / Take the test: no result in the address, no answers, the welcome screen. */
+/** Take it again: no result in the address, no answers, the welcome screen. */
 function restart() {
   clearFragment();
   state.quiz = null;
@@ -118,14 +118,11 @@ function restart() {
   showWelcome({ focus: true });
 }
 
-/** A valid #r=… shows that result as shared; anything else in the fragment is dropped. */
+/** A valid #r=… shows that result as your own; anything else in the fragment is dropped. */
 function route({ focus }) {
   const percentages = parseFragment(location.hash);
   if (percentages) {
-    state.quiz = null;
-    state.colour = null;
-    updateLeaveGuard();
-    showResult(percentages, { shared: true, focus });
+    showResult(percentages, { focus });
     return;
   }
   if (location.hash) clearFragment();
