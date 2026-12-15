@@ -11,6 +11,8 @@ export default [
       'blob-report/',
       '.npm-cache/',
       '.claude/',
+      // Plans and local task evidence (QA probes live there).
+      'docs/',
     ],
   },
   js.configs.recommended,

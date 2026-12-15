@@ -36,32 +36,43 @@ brand names.
 - **X**: task-oriented (−) ↔ people-oriented (+). **Y**: measured (−) ↔ active (+).
 - The point's quadrant is the dominant style; its distance from the centre is how marked it is. A
   point near the centre is a balanced profile, and the result says so instead of forcing a label.
-- Starting proposal for the mapping, to be confirmed by the scoring plan: with each style's score
-  normalised to 0…1, `x = (I + S − D − C) / 2` and `y = (D + I − S − C) / 2`, both in −1…1.
+- Mapping: `x = (I + S − D − C) / 2` and `y = (D + I − S − C) / 2` with each style in 0…1, both
+  axes in −1…1. Agreeing with everything raises all four styles equally and cancels out on the axes.
 
 ## Questions
 
 - **Format**: a first-person statement about behaviour, answered on a 1–5 agreement scale
   (1 strongly disagree … 5 strongly agree). One question per screen.
-- **Bank**: the same number of items per style; total length decided in the plan (aim: 5–8 minutes).
-  Order is fixed or shuffled as the plan decides — never grouped by style.
+- **Bank** (`site/js/questions.js`): 32 items `q01`–`q32`, 8 per style, 2 of them reversed per style.
+  Fixed order in blocks of four, each a different permutation of D-I-S-C: never two consecutive items
+  of the same style, never two reversed in a row. Texts live in the language files under the ids.
 - **Writing rules**:
   - One idea per statement; no "and"/"or" joining two behaviours.
   - Concrete, everyday behaviour (work, studies, friends, home), not adjectives about oneself.
   - No double negatives; no absolute words ("always", "never") that push everyone to the middle.
   - Neutral in value: no style is the "good" one; every statement must be easy to agree with honestly.
-  - Reversed items (agreement lowers the style) only if the plan decides to use them, marked
-    explicitly in the bank and handled in scoring.
+  - Reversed items (agreement lowers the style): 2 per style, marked `reversed: true` in the bank.
+    Without them, answering everything high would inflate all four percentages.
 - **Translation**: the three versions say the same thing, not word-for-word copies. Galician follows
   the RAG norm and is written as Galician, never as Spanish with changed spelling. The user reviews
   every new or reworded item in the three languages before it is merged.
 
 ## Scoring
 
-- Each answer gives 1…5 to its style (reversed items: `6 − answer`). A style's score is the mean of
-  its items, normalised to 0…1 (`(mean − 1) / 4`).
-- Ties and near-centre results have defined texts: tests cover them (`test-discipline`).
-- Scoring is a pure module: answers in, scores and coordinates out.
+Pure functions in `site/js/scoring.js`:
+
+- `styleScores(answers)`: each answer gives 1…5 to its style (reversed: `6 − answer`); a style's score
+  is the mean of its 8 items normalised to 0…1 (`(mean − 1) / 4`). A missing or invalid answer throws.
+- `toPercentages(scores)`: integers 0–100. **Percentages are the source of truth** for the result:
+  a fresh result and a shared link (which carries only percentages) go through the same function.
+- `resultFromPercentages(p)` → `{ kind, position }`, deciding on integers `xn = I + S − D − C` and
+  `yn = D + I − S − C` (floats would miss an exact 0: 60-50-30-20 gives 2.8e-17):
+  - `balanced` when `√(x² + y²) < BALANCED_RADIUS` (0.15, exclusive);
+  - otherwise `style` by quadrant (D: x<0 y>0, I: x>0 y>0, S: x>0 y<0, C: x<0 y<0);
+  - exactly on an axis outside the radius: `between` the two neighbouring styles (D-I, I-S, S-C, D-C).
+  `position` is `{ x: xn / 200, y: yn / 200 }`, for the chart.
+- Every kind has its own result text (balanced, between, each style): the i18n completeness test and
+  the result screen tests cover them (`test-discipline`).
 
 ## What the result claims
 
