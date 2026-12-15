@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Pre-commit hook: prettier and eslint, run in the dev tools container (nothing on the host).
+# Install with: bash scripts/install-hooks.sh
+
+set -euo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+DC="docker compose -f dev/docker-compose.yml"
+
+if [ ! -f package.json ]; then
+  echo "Pre-commit: no package.json yet, skipping lint."
+  exit 0
+fi
+
+echo "Running prettier --check..."
+if ! $DC run --rm -T tools npm run --silent format:check; then
+  echo -e "${RED}prettier check failed. Run: $DC run --rm tools npm run format${NC}"
+  exit 1
+fi
+
+echo "Running eslint..."
+if ! $DC run --rm -T tools npm run --silent lint; then
+  echo -e "${RED}eslint failed.${NC}"
+  exit 1
+fi
+
+echo -e "${GREEN}All lint checks passed.${NC}"

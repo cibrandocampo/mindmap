@@ -1,0 +1,26 @@
+# ── Node tooling (dev only) ──────────────────────
+node_modules/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# ── Working material ─────────────────────────────
+# Task files are scaffolding for one change (steps, evidence, QA verdicts): local working
+# material, kept out of the repository and of code searches.
+docs/tasks/
+
+# ── Claude: only the shared configuration is versioned ──
+.claude/*
+!.claude/skills/
+!.claude/commands/
+!.claude/settings.json
+!.claude/agents/
+
+# ── OS / editors ─────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
