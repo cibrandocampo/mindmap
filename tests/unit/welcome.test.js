@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../site/i18n/en.js';
 import gl from '../../site/i18n/gl.js';
 import { renderWelcome } from '../../site/js/screens/welcome.js';
@@ -11,6 +11,10 @@ function render(dict = en, onStart = () => {}) {
 }
 
 describe('renderWelcome', () => {
+  // The mark's walk is covered in chart.test.js; here it stays still.
+  beforeEach(() => vi.stubGlobal('matchMedia', () => ({ matches: false })));
+  afterEach(() => vi.unstubAllGlobals());
+
   it('shows the title as the only heading', () => {
     const { root } = render();
     const headings = root.querySelectorAll('h1, h2, h3');

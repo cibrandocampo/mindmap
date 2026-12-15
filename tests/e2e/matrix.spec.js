@@ -14,7 +14,7 @@ import {
   trackRequests,
 } from './helpers/guards.js';
 
-/** Opens every disclosure on the result: the pair blocks and the four colours. */
+/** Opens every disclosure on the result: how it is worked out and the four colours. */
 async function openAll(page) {
   await page.locator('details').evaluateAll((all) => all.forEach((d) => (d.open = true)));
 }
@@ -62,7 +62,6 @@ for (const [locale, lang, dict] of [
         await page.goto('./#r=90-60-10-20');
         await expect(page.getByText(dict.ui.result.sharedBanner)).toBeVisible();
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(styleLabel(dict, 'D'));
-        await page.getByRole('radio', { name: styleLabel(dict, 'S') }).check();
         await openAll(page);
         await expectAccessible(page);
       });

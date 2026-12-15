@@ -17,7 +17,7 @@ const state = {
   lang: pickLanguage(navigator.languages ?? []),
   dict: null,
   quiz: null,
-  colour: null, // "Your colour" on the result screen; kept across a language switch
+  colour: null, // the colour picked in "How to communicate with…"; kept across a language switch
   screen: null, // what the current render returned: { focus, dispose? }
   render: null, // re-renders the current screen in the current language
 };

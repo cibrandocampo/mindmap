@@ -1,5 +1,5 @@
 // Welcome screen: what the test is, how long it takes, the privacy promise, Start.
-import { quadrantMark } from '../chart.js';
+import { welcomeMark } from '../chart.js';
 
 function paragraph(text, className) {
   const p = document.createElement('p');
@@ -25,7 +25,7 @@ export function renderWelcome(root, dict, { onStart }) {
   start.addEventListener('click', onStart);
 
   section.append(
-    quadrantMark(),
+    welcomeMark(),
     title,
     paragraph(welcome.intro),
     paragraph(welcome.length, 'muted'),

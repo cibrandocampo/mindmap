@@ -1,13 +1,13 @@
 # Mindmap
 
 A DISC personality test that runs entirely in your browser. Answer 32 statements, one at a time, on a
-1–5 scale, and see where your style falls on a two-axis chart: task- or people-focused, measured or
-active pace. The result is about **communicating with others**: how you act on a good and on a bad
+1–5 scale, and see where your style falls on a two-axis chart: task- or people-focused, introverted or
+extraverted. The result is about **communicating with others**: how you act on a good and on a bad
 day, and how to talk to each of the four colours.
 
 **Try it: <https://cibrandocampo.github.io/mindmap/>**
 
-![Part of a result: a good and a bad day, the Your colour selector, and how a red communicates with another red](docs/screenshot.png)
+![Part of a result: a good and a bad day, then how a red communicates with a yellow](docs/screenshot.png)
 
 - **Four colours**: red (Dominance), yellow (Influence), green (Steadiness) and blue
   (Conscientiousness). For each pair of colours, yours and the other person's: how to communicate,
@@ -16,14 +16,14 @@ day, and how to talk to each of the four colours.
 - **Private by design**: no backend, no cookies, no storage, no analytics, no third-party requests.
   Your answers never leave the page, and reloading forgets them.
 - **Shareable**: the result link carries only the four percentages (`#r=75-63-38-38`), in the part of
-  the address that is never sent to a server. Whoever opens it sees the result in their own language,
-  picks their own colour and reads first how to communicate with you.
+  the address that is never sent to a server. Whoever opens it sees the same result in their own
+  language, and can take the test to find their own colour.
 
 ## How the result is computed
 
 Each style (Dominance, Influence, Steadiness, Conscientiousness) has 8 statements; its score is the
 average agreement, as a percentage. The point on the chart is (Dominance + Influence − Steadiness −
-Conscientiousness) across, towards an active pace, and (Dominance + Conscientiousness − Influence −
+Conscientiousness) across, towards extraversion, and (Dominance + Conscientiousness − Influence −
 Steadiness) up, towards task: C and D on top, S and I below. Its quadrant names your style, and a
 point near the centre is a balanced profile.
 

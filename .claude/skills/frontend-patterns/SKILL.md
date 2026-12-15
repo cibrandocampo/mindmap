@@ -56,12 +56,12 @@ different meanings.
   radio group change the selection, which would advance on every arrow press. Keys `1`–`5` answer
   anywhere on the screen; focus moves to the new statement's heading.
 - **Buttons or radios**: `aria-pressed` buttons where choosing *advances* (the answers);
-  native radios in a `<fieldset>` + `<legend>` where choosing only *reveals* content ("Your colour":
-  `.colours` chips, radio visible with `accent-color`, checked state = dot + ink border + bold, a
+  native radios in a `<fieldset>` where choosing only *reveals* content ("How to communicate
+  with…": the fieldset is named by the section's h2 through `aria-labelledby`; `.colours` chips in an
+  equal-width grid, radio visible with `accent-color`, checked state = dot + ink border + bold, a
   decorative `.swatch`). Changing it replaces only the content it controls, so focus stays.
-- **Pair blocks**: `<details class="pair">` with the summary "With Red · Dominance" and h3 part
-  headings inside the content (never a heading inside `summary`); not exclusive, so blocks can be
-  compared.
+- **Pair**: one `.pair` block for the picked colour, seen from your own (`defaultColour()`), with h3
+  part headings. Only on your own result: a shared link does not know the reader's colour.
 - Progress: a native `<progress>` named "Statement 7 of 32" plus the visible "7 / 32" (hidden from
   assistive tech, the bar already says it). Never focus the `<progress>`.
 - Back works from every statement but the first (where it is `disabled`); changing an earlier
@@ -73,9 +73,12 @@ different meanings.
 
 ## Visual system
 
-Concept: "a map of how you act". The **four-colour quadrant mark** (`quadrantMark()` in `chart.js`:
-C top-left, D top-right, S bottom-left, I bottom-right) is the one bold element; it opens the welcome
-screen and becomes the result chart. Everything else is quiet: cool neutral page, ink text, no cards,
+Concept: "a map of how you act". The **four-colour quadrant mark** (`welcomeMark()` in `chart.js`:
+C top-left, D top-right, S bottom-left, I bottom-right) is the one bold element: the result chart in
+small, stronger colours, its point taking a walk through the four quadrants (under five seconds, so no
+pause control; still under reduced motion) before settling in the centre. It opens the welcome screen
+and becomes the result chart, whose frame spans the column like the bars, axis labels inside its
+edges. Everything else is quiet: cool neutral page, ink text, no cards,
 gradients, shadows or eyebrow labels.
 
 - **Tokens** (`site/css/tokens.css`, light by default, dark through `@media (prefers-color-scheme:

@@ -26,9 +26,13 @@ describe('renderChart', () => {
     );
   });
 
-  it('places the point at the geometry of the result', () => {
-    const { image, result } = render();
-    const point = image.querySelector('.point');
+  it('places the point at the geometry of the result, on a hidden layer above the labels', () => {
+    const { figure, image, result } = render();
+    expect(image.querySelector('.point')).toBeNull();
+    const layer = figure.lastElementChild;
+    expect(layer.getAttribute('aria-hidden')).toBe('true');
+    expect(layer.getAttribute('viewBox')).toBe(image.getAttribute('viewBox'));
+    const point = layer.querySelector('.point');
     const { cx, cy } = toSvgPoint(result.position);
     expect([+point.getAttribute('cx'), +point.getAttribute('cy')]).toEqual([cx, cy]);
   });
@@ -59,14 +63,14 @@ describe('renderChart', () => {
     expect(+zone.getAttribute('r')).toBeCloseTo(edge.cx - centre.cx, 9);
   });
 
-  it('labels the four ends of the axes: task on top, measured left, active right, people below', () => {
+  it('labels the four ends of the axes: task on top, introversion left, extraversion right, people below', () => {
     const { figure } = render();
     const { axes } = en.ui.result;
     const label = (side) => figure.querySelector(`.axis-${side}`).textContent;
     expect(['top', 'left', 'right', 'bottom'].map(label)).toEqual([
       axes.task,
-      axes.measured,
-      axes.active,
+      axes.introversion,
+      axes.extraversion,
       axes.people,
     ]);
   });

@@ -10,7 +10,6 @@ const BALANCED = { D: 50, I: 50, S: 50, C: 50 };
 const BETWEEN = { D: 60, I: 50, S: 30, C: 20 }; // on the horizontal axis: D and I
 const STYLES = ['D', 'I', 'S', 'C'];
 const label = (style, dict = en) => styleLabel(dict, style);
-const withLabel = (style, dict = en) => `${dict === en ? 'With' : 'Con'} ${label(style, dict)}`;
 
 function render(percentages, options = {}, dict = en) {
   const root = document.createElement('main');
@@ -216,31 +215,36 @@ describe('renderResult', () => {
 describe('communication', () => {
   const radios = (root) => [...root.querySelectorAll('input[type="radio"]')];
   const checked = (root) => radios(root).find((r) => r.checked)?.value ?? null;
-  const pairs = (root) =>
-    [...root.querySelectorAll('.pair')].map((d) => ({
-      title: d.querySelector('summary').textContent,
-      open: d.open,
-    }));
+  const pairs = (root) => root.querySelectorAll('.pair');
 
-  it('"Your colour" is a fieldset of four labelled radios, one per colour', () => {
+  it('"How to communicate with…" names a group of four labelled radios, one per colour', () => {
     const { root } = render(STYLE);
-    const fieldset = root.querySelector('fieldset');
-    expect(fieldset.querySelector('legend').textContent).toBe(en.ui.result.yourColour);
+    const section = root.querySelector('.communication');
+    const heading = section.querySelector('h2');
+    expect(heading.textContent).toBe(en.ui.result.communicateHeading);
+    expect(section.getAttribute('aria-labelledby')).toBe(heading.id);
+    expect(section.querySelector('fieldset').getAttribute('aria-labelledby')).toBe(heading.id);
     expect(radios(root).map((r) => [r.value, r.name, r.closest('label').textContent])).toEqual(
       STYLES.map((s) => [s, 'colour', label(s)]),
     );
   });
 
-  it('own result: starts on the given colour, with a block per colour and the first open', () => {
+  it('starts on the given colour and shows one pair, from your colour to that one', () => {
     const { root } = render(STYLE, { colour: 'I' });
     expect(checked(root)).toBe('I');
-    expect(pairs(root)).toEqual(STYLES.map((s, i) => ({ title: withLabel(s), open: i === 0 })));
+    expect(pairs(root)).toHaveLength(1);
+    expect(root.querySelector('.pair li').textContent).toBe(en.pairs.D.I.communicate[0]);
   });
 
-  it('a block holds the four parts of the pair, for your colour with the other', () => {
-    const { root } = render(STYLE, { colour: 'S' });
-    const pair = en.pairs.S.C;
-    const block = root.querySelectorAll('.pair')[3];
+  it('speaks from your colour: the higher of the two between styles', () => {
+    const { root } = render(BETWEEN, { colour: 'S' }); // D 60 > I 50
+    expect(root.querySelector('.pair li').textContent).toBe(en.pairs.D.S.communicate[0]);
+  });
+
+  it('the pair holds its four parts, each under its heading', () => {
+    const { root } = render(STYLE, { colour: 'C' });
+    const pair = en.pairs.D.C;
+    const block = root.querySelector('.pair');
     const { result: ui } = en.ui;
     expect([...block.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
       ui.pairCommunicate,
@@ -256,7 +260,7 @@ describe('communication', () => {
     ]);
   });
 
-  it('picking a colour reports it and replaces only the blocks, keeping focus on the radio', () => {
+  it('picking a colour reports it and replaces only the pair, keeping focus on the radio', () => {
     const { root, props } = render(STYLE, { colour: 'D' });
     const fieldset = root.querySelector('fieldset');
     const green = radios(root)[2];
@@ -265,49 +269,73 @@ describe('communication', () => {
     expect(props.onColour).toHaveBeenCalledWith('S');
     expect(root.querySelector('fieldset')).toBe(fieldset);
     expect(document.activeElement).toBe(green);
-    expect(root.querySelector('.pair li').textContent).toBe(en.pairs.S.D.communicate[0]);
+    expect(pairs(root)).toHaveLength(1);
+    expect(root.querySelector('.pair li').textContent).toBe(en.pairs.D.S.communicate[0]);
   });
 
-  it('shared result: leads with how to communicate with this person, nothing picked', () => {
-    const { root, texts, buttonNamed, props } = render(STYLE, { shared: true });
-    expect(texts('.result > h2, .communication > h2')[0]).toBe(en.ui.result.communicateShared);
-    const section = root.querySelector('.communication');
-    expect(section.previousElementSibling.classList.contains('lead')).toBe(true);
-    expect(section.getAttribute('aria-labelledby')).toBe(section.querySelector('h2').id);
-    expect(checked(root)).toBeNull();
-    expect(pairs(root)).toEqual([]);
-    expect(section.querySelector('.pairs p').textContent).toBe(en.ui.result.pickColour);
-    section.querySelector('.pairs button').click();
-    expect(props.onRestart).toHaveBeenCalledTimes(1);
-    expect(buttonNamed(en.ui.result.takeAgain)).toBeUndefined();
-  });
-
-  it('shared result: picking a colour shows how to communicate with their style, open', () => {
-    const { root } = render(STYLE, { shared: true });
-    radios(root)[3].click();
-    expect(pairs(root)).toEqual([{ title: withLabel('D'), open: true }]);
-    expect(root.querySelector('.pair li').textContent).toBe(en.pairs.C.D.communicate[0]);
-  });
-
-  it('shared result: two blocks between two styles, four when balanced', () => {
-    const between = render(BETWEEN, { shared: true, colour: 'S' });
-    expect(pairs(between.root)).toEqual([
-      { title: withLabel('D'), open: true },
-      { title: withLabel('I'), open: true },
-    ]);
-    const balanced = render(BALANCED, { shared: true, colour: 'S' });
-    expect(pairs(balanced.root).map((p) => p.title)).toEqual(STYLES.map((s) => withLabel(s)));
-  });
-
-  it('own result: the communication section comes after the good and bad day', () => {
+  it('comes after the good and bad day', () => {
     const { root } = render(STYLE);
     const section = root.querySelector('.communication');
     expect(section.previousElementSibling.textContent).toBe(en.styles.D.badDay.join(''));
   });
 
+  it('is left out of a shared result: it speaks from the reader’s colour, which is unknown', () => {
+    const { root, buttonNamed } = render(STYLE, { shared: true });
+    expect(root.querySelector('.communication')).toBeNull();
+    expect(radios(root)).toEqual([]);
+    expect(buttonNamed(en.ui.result.takeAgain)).toBeUndefined();
+  });
+
   it('speaks the reader’s language', () => {
     const { root } = render(STYLE, { colour: 'D' }, gl);
-    expect(root.querySelector('legend').textContent).toBe(gl.ui.result.yourColour);
-    expect(root.querySelector('.pair summary').textContent).toBe(withLabel('D', gl));
+    expect(root.querySelector('.communication h2').textContent).toBe(
+      gl.ui.result.communicateHeading,
+    );
+    expect(root.querySelector('.pair h3').textContent).toBe(gl.ui.result.pairCommunicate);
+  });
+});
+
+describe('how it is worked out', () => {
+  const how = (percentages, dict = en) => render(percentages, {}, dict).root.querySelector('.how');
+  const sums = (details) => [...details.querySelectorAll('li')].map((li) => li.textContent);
+
+  it('is a closed disclosure right after the bars', () => {
+    const { root } = render(STYLE);
+    const details = root.querySelector('.how');
+    expect(details.previousElementSibling.classList.contains('bars')).toBe(true);
+    expect(details.open).toBe(false);
+    expect(details.querySelector('summary').textContent).toBe(en.ui.result.howComputed);
+    expect([...details.querySelectorAll('p')].slice(0, 2).map((p) => p.textContent)).toEqual([
+      en.ui.result.howIntro,
+      en.ui.result.howCentre,
+    ]);
+  });
+
+  it('shows why the highest percentage need not be the colour, with the reader’s numbers', () => {
+    const details = how({ D: 60, I: 65, S: 0, C: 10 });
+    expect(sums(details)).toEqual([
+      'Across: (Red 60 + Yellow 65) − (Green 0 + Blue 10) = +115\u00a0→ Extraversion',
+      'Up: (Red 60 + Blue 10) − (Yellow 65 + Green 0) = +5\u00a0→ Task-focused',
+    ]);
+    expect(details.querySelector('.how-result').textContent).toBe('Result: Red · Dominance');
+  });
+
+  it('writes a negative sum with a minus sign and a zero as on the axis', () => {
+    const details = how({ D: 20, I: 30, S: 50, C: 60 }); // between C and S
+    expect(sums(details)).toEqual([
+      'Across: (Red 20 + Yellow 30) − (Green 50 + Blue 60) = −60\u00a0→ Introversion',
+      'Up: (Red 20 + Blue 60) − (Yellow 30 + Green 50) = 0\u00a0→ on the axis',
+    ]);
+    expect(details.querySelector('.how-result').textContent).toBe(
+      `Result: Between ${label('C')} and ${label('S')}`,
+    );
+  });
+
+  it('speaks the reader’s language', () => {
+    const details = how({ D: 10, I: 80, S: 60, C: 30 }, gl);
+    expect(sums(details)).toEqual([
+      'Horizontal: (Vermello 10 + Amarelo 80) − (Verde 60 + Azul 30) = 0\u00a0→ sobre o eixe',
+      'Vertical: (Vermello 10 + Azul 30) − (Amarelo 80 + Verde 60) = −100\u00a0→ Orientación ás persoas',
+    ]);
   });
 });
