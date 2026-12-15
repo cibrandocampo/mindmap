@@ -278,3 +278,201 @@ main:focus {
   color: var(--c-muted);
   cursor: default;
 }
+
+/* ── Result ───────────────────────────────────── */
+
+.result h1 {
+  font-size: var(--text-title);
+  font-weight: 760;
+  letter-spacing: -0.015em;
+}
+
+.result h2 {
+  font-size: 1.5rem;
+  margin-block-start: var(--space-5);
+}
+
+.result h3 {
+  font-size: 1.125rem;
+  margin-block-start: var(--space-4);
+}
+
+.result ul {
+  margin-block-end: 0; /* the top margin comes from .stack */
+  padding-inline-start: 1.25em;
+}
+
+.lead {
+  font-size: 1.25rem;
+  color: var(--c-muted);
+}
+
+.shared-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius);
+}
+
+/* Chart: axis labels around the square image. */
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    '. top .'
+    'left image right'
+    '. bottom .';
+  align-items: center;
+  justify-items: center;
+  gap: var(--space-1);
+  max-inline-size: 30rem;
+  margin: var(--space-4) 0 0;
+}
+
+.chart svg {
+  grid-area: image;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.axis {
+  color: var(--c-muted);
+  font-size: var(--text-small);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.axis-top {
+  grid-area: top;
+}
+
+.axis-bottom {
+  grid-area: bottom;
+}
+
+.axis-left,
+.axis-right {
+  writing-mode: vertical-rl;
+}
+
+.axis-left {
+  grid-area: left;
+  rotate: 180deg;
+}
+
+.axis-right {
+  grid-area: right;
+}
+
+.chart .quadrant {
+  fill-opacity: 0.35;
+}
+
+.chart .quadrant-letter {
+  fill: var(--c-ink);
+  font-family: var(--font);
+  font-size: 28px;
+  font-weight: 760;
+}
+
+.chart .frame,
+.chart .axis-line {
+  fill: none;
+  stroke: var(--c-muted);
+  stroke-width: 1.5;
+}
+
+.chart .balanced-zone {
+  fill: none;
+  stroke: var(--c-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.chart .point {
+  fill: var(--c-ink);
+  stroke: var(--c-bg);
+  stroke-width: 3;
+}
+
+/* Bars: name and percentage as text, the bar beneath. */
+.result .bars {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+}
+
+.bar-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bars svg {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: 0.75rem;
+  border-radius: 1e5px;
+}
+
+.bars .track {
+  fill: var(--c-line);
+  fill-opacity: 0.35;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.share-manual {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.share-manual:empty {
+  display: none;
+}
+
+.share-manual input {
+  min-block-size: var(--target);
+  padding: var(--space-2);
+  border: 2px solid var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+}
+
+.four-styles {
+  margin-block-start: var(--space-5);
+  border-block: 2px solid var(--c-line);
+  padding-block: var(--space-3);
+}
+
+.four-styles summary {
+  padding-block: var(--space-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.four-styles p + p {
+  margin-block-start: var(--space-2);
+}
+
+.notice {
+  color: var(--c-muted);
+  font-size: var(--text-small);
+}

@@ -19,3 +19,26 @@ export function parseFragment(hash) {
   if (!match) return null;
   return Object.fromEntries(STYLES.map((s, i) => [s, +match[i + 1]]));
 }
+
+/**
+ * Shares `url`: the native share sheet when there is one, else the clipboard. Resolves to what
+ * happened: 'shared', 'cancelled' (the person closed the sheet), 'copied', or 'manual' when neither
+ * worked and the link has to be copied by hand. Only the title and the URL leave the page, and only
+ * to the place the person picks.
+ */
+export async function shareLink(url, title, nav = navigator) {
+  if (nav.share) {
+    try {
+      await nav.share({ title, url });
+      return 'shared';
+    } catch (error) {
+      if (error.name === 'AbortError') return 'cancelled';
+    }
+  }
+  try {
+    await nav.clipboard.writeText(url);
+    return 'copied';
+  } catch {
+    return 'manual';
+  }
+}

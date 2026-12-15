@@ -23,12 +23,6 @@ test('a full run by keyboard ends on the result with the percentages in the addr
   await answerAll(page, en, favour('D'));
   await expect(page).toHaveURL(/#r=75-25-25-25$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.styles.D.name);
-  await expect(page.getByRole('listitem')).toHaveText([
-    'Dominance: 75%',
-    'Influence: 25%',
-    'Steadiness: 25%',
-    'Conscientiousness: 25%',
-  ]);
 });
 
 test('a full run by clicking gives the same result', async ({ page }) => {

@@ -1,5 +1,7 @@
 // The quadrant chart. Geometry: score space (x, y in −1…1, from scoring.resultFromPercentages)
-// → SVG coordinates inside a square viewBox, leaving room around the plot for the axis labels.
+// → SVG coordinates inside a square viewBox; the drawing (renderChart) and the welcome mark.
+import { t } from './i18n.js';
+import { BALANCED_RADIUS } from './scoring.js';
 
 export const CHART = Object.freeze({ size: 400, padding: 48 });
 
@@ -41,4 +43,73 @@ export function quadrantMark() {
     root.append(letter);
   }
   return root;
+}
+
+// Quadrants of the plot, in STYLES order, and where each letter sits (its outer corner).
+const LEFT = CHART.padding;
+const MID = CHART.size / 2;
+const HALF = PLOT / 2;
+const QUADRANTS = [
+  ['D', LEFT, LEFT, 'start', LEFT + 16, LEFT + 34],
+  ['I', MID, LEFT, 'end', LEFT + PLOT - 16, LEFT + 34],
+  ['S', MID, MID, 'end', LEFT + PLOT - 16, LEFT + PLOT - 16],
+  ['C', LEFT, MID, 'start', LEFT + 16, LEFT + PLOT - 16],
+];
+const VIEW_MARGIN = 14; // room for the point at the plot's edge
+
+function text(content, attributes) {
+  const node = svg('text', attributes);
+  node.textContent = content;
+  return node;
+}
+
+function paragraph(content, className) {
+  const p = document.createElement('p');
+  p.className = className;
+  p.textContent = content;
+  return p;
+}
+
+/**
+ * The result chart: a figure with the axis labels around an SVG image of the four quadrants, the
+ * balanced zone and the point. `label` is the result in words, for the text alternative.
+ */
+export function renderChart({ dict, percentages, result, label }) {
+  const { axes } = dict.ui.result;
+  const view = CHART.padding - VIEW_MARGIN;
+  const image = svg('svg', {
+    viewBox: `${view} ${view} ${PLOT + 2 * VIEW_MARGIN} ${PLOT + 2 * VIEW_MARGIN}`,
+    role: 'img',
+    'aria-labelledby': 'chart-title',
+    'aria-describedby': 'chart-desc',
+  });
+  const title = svg('title', { id: 'chart-title' });
+  title.textContent = dict.ui.result.chartTitle;
+  const desc = svg('desc', { id: 'chart-desc' });
+  desc.textContent = t(dict, 'ui.result.chartDesc', { ...percentages, result: label });
+  image.append(title, desc);
+
+  for (const [style, x, y, anchor, lx, ly] of QUADRANTS) {
+    image.append(svg('rect', { x, y, width: HALF, height: HALF, class: `quadrant fill-${style}` }));
+    image.append(text(style, { x: lx, y: ly, 'text-anchor': anchor, class: 'quadrant-letter' }));
+  }
+  image.append(
+    svg('rect', { x: LEFT, y: LEFT, width: PLOT, height: PLOT, class: 'frame' }),
+    svg('line', { x1: LEFT, y1: MID, x2: LEFT + PLOT, y2: MID, class: 'axis-line' }),
+    svg('line', { x1: MID, y1: LEFT, x2: MID, y2: LEFT + PLOT, class: 'axis-line' }),
+    svg('circle', { cx: MID, cy: MID, r: BALANCED_RADIUS * HALF, class: 'balanced-zone' }),
+  );
+  const { cx, cy } = toSvgPoint(result.position);
+  image.append(svg('circle', { cx, cy, r: 10, class: 'point' }));
+
+  const figure = document.createElement('figure');
+  figure.className = 'chart';
+  figure.append(
+    paragraph(axes.active, 'axis axis-top'),
+    paragraph(axes.task, 'axis axis-left'),
+    image,
+    paragraph(axes.people, 'axis axis-right'),
+    paragraph(axes.measured, 'axis axis-bottom'),
+  );
+  return figure;
 }

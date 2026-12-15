@@ -7,7 +7,7 @@ import { renderQuestion } from './screens/question.js';
 import { renderResult } from './screens/result.js';
 import { renderWelcome } from './screens/welcome.js';
 import { styleScores, toPercentages } from './scoring.js';
-import { encodeFragment } from './share.js';
+import { encodeFragment, parseFragment, shareLink } from './share.js';
 
 const ADVANCE_DELAY = 300; // ms between choosing an answer and the next statement
 const app = document.getElementById('app');
@@ -83,7 +83,46 @@ function finish() {
   const percentages = toPercentages(styleScores(state.quiz.answers));
   state.quiz = null;
   history.replaceState(null, '', `#${encodeFragment(percentages)}`);
-  show(() => renderResult(app, state.dict, percentages), { focus: true });
+  showResult(percentages, { shared: false, focus: true });
+}
+
+function showResult(percentages, { shared, focus }) {
+  show(
+    () =>
+      renderResult(app, state.dict, {
+        percentages,
+        shared,
+        url: location.href,
+        onShare: () => shareLink(location.href, state.dict.ui.result.shareTitle),
+        onRestart: restart,
+      }),
+    { focus },
+  );
+}
+
+function clearFragment() {
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+/** Take it again / Take the test: no result in the address, no answers, the welcome screen. */
+function restart() {
+  clearFragment();
+  state.quiz = null;
+  updateLeaveGuard();
+  showWelcome({ focus: true });
+}
+
+/** A valid #r=… shows that result as shared; anything else in the fragment is dropped. */
+function route({ focus }) {
+  const percentages = parseFragment(location.hash);
+  if (percentages) {
+    state.quiz = null;
+    updateLeaveGuard();
+    showResult(percentages, { shared: true, focus });
+    return;
+  }
+  if (location.hash) clearFragment();
+  if (!state.quiz) showWelcome({ focus });
 }
 
 const picker = createLanguagePicker(document.getElementById('language'), {
@@ -97,5 +136,6 @@ const picker = createLanguagePicker(document.getElementById('language'), {
 
 state.dict = setLanguage(state.lang);
 picker.update(state.dict, state.lang);
-showWelcome({ focus: false });
+route({ focus: false });
+addEventListener('hashchange', () => route({ focus: true }));
 app.dataset.ready = 'true';
