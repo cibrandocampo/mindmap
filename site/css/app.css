@@ -140,6 +140,7 @@ h1[tabindex='-1']:focus {
 .chart-plot.mark {
   display: block;
   inline-size: clamp(11rem, 8rem + 10vw, 15rem);
+  margin-inline: auto;
   block-size: auto;
 }
 
