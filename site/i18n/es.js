@@ -24,9 +24,6 @@ export default {
       sharedBanner: 'Este es un resultado que alguien ha compartido contigo.',
       yourStyle: 'Tu estilo',
       scoresHeading: 'Tus puntuaciones',
-      strengths: 'Puntos fuertes',
-      watchOuts: 'A tener en cuenta',
-      fourStyles: 'Los cuatro estilos',
       share: 'Compartir',
       shareTitle: 'Mi resultado DISC en Mindmap',
       copied: 'Enlace copiado',
@@ -104,17 +101,6 @@ export default {
       tagline: 'Franqueza, decisión y foco en los resultados.',
       description:
         'Tiendes a ir al grano y a hacer avanzar las cosas. Te gustan los retos, decides con rapidez y te resulta natural asumir la responsabilidad cuando una situación necesita a alguien que la lidere.',
-      strengths: [
-        'Tomar decisiones bajo presión',
-        'Tomar la iniciativa',
-        'Mantener el foco en el objetivo',
-        'Afrontar los problemas de frente',
-      ],
-      watchOuts: [
-        'Decidir antes de escuchar a todo el mundo',
-        'Un ritmo que puede abrumar a los demás',
-        'Una franqueza que puede sonar brusca',
-      ],
       goodDay: [
         'Decides con rapidez y pones las cosas en marcha.',
         'Tomas el mando cuando el grupo necesita una dirección.',
@@ -132,17 +118,6 @@ export default {
       tagline: 'Sociabilidad, entusiasmo y foco en las personas.',
       description:
         'Tiendes a conectar con facilidad y a aportar energía al grupo. Disfrutas compartiendo ideas, convenciendo y trabajando con otras personas, y buscas un ambiente positivo y animado.',
-      strengths: [
-        'Crear relaciones con rapidez',
-        'Motivar e inspirar a los demás',
-        'Comunicar ideas con entusiasmo',
-        'Adaptarte a situaciones nuevas',
-      ],
-      watchOuts: [
-        'Perder de vista los detalles',
-        'Un optimismo que subestima los riesgos',
-        'Empezar más cosas de las que terminas',
-      ],
       goodDay: [
         'Contagias energía y sumas a la gente.',
         'Compartes ideas con entusiasmo y conectas con facilidad.',
@@ -160,17 +135,6 @@ export default {
       tagline: 'Calma, fiabilidad y foco en la cooperación.',
       description:
         'Tiendes a aportar calma y constancia. Valoras las buenas relaciones, escuchas con paciencia y te gusta apoyar a los demás; prefieres un ritmo estable y expectativas claras a los cambios constantes.',
-      strengths: [
-        'Ser alguien con quien se puede contar',
-        'Escuchar con paciencia',
-        'Crear un ambiente de cooperación',
-        'Mantener un ritmo constante en el tiempo',
-      ],
-      watchOuts: [
-        'Resistirte a los cambios repentinos',
-        'Que te cueste decir que no',
-        'Guardarte los desacuerdos',
-      ],
       goodDay: [
         'Escuchas con paciencia y la gente se siente escuchada.',
         'Eres alguien con quien se puede contar, día tras día.',
@@ -188,17 +152,6 @@ export default {
       tagline: 'Cuidado, precisión y foco en la calidad.',
       description:
         'Tiendes a pensar las cosas a fondo y a cuidar los detalles. Valoras la precisión, sigues criterios claros y te gusta tener la información necesaria antes de actuar.',
-      strengths: [
-        'Analizar los problemas en profundidad',
-        'Prestar atención al detalle',
-        'Trabajar de forma sistemática',
-        'Mantener un alto nivel de calidad',
-      ],
-      watchOuts: [
-        'Un perfeccionismo que te frena',
-        'Esperar a tener todos los datos para decidir',
-        'Una exigencia excesiva contigo o con los demás',
-      ],
       goodDay: [
         'Piensas las cosas a fondo y cuidas los detalles.',
         'Aportas orden, método y criterios claros.',

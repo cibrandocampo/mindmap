@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import en from '../../site/i18n/en.js';
 import gl from '../../site/i18n/gl.js';
 import { expectNoHorizontalScroll } from './helpers/a11y.js';
-import { answerAll, favour } from './helpers/answers.js';
+import { answerAll, favour, styleLabel } from './helpers/answers.js';
 import {
   collectCspViolations,
   collectErrors,
@@ -22,17 +22,17 @@ function heading(page) {
 test('finishing the test shows the full result as your own', async ({ page }) => {
   await page.goto('./');
   await answerAll(page, en, favour('D'));
-  await expect(heading(page)).toHaveText(en.styles.D.name);
+  await expect(heading(page)).toHaveText(styleLabel(en, 'D'));
   await expect(heading(page)).toBeFocused();
   await expect(page.getByText(texts.sharedBanner)).toHaveCount(0);
   await expect(page.getByRole('img', { name: texts.chartTitle })).toBeVisible();
   await expect(page.locator('.bars li')).toHaveText([
-    /Dominance\s*75%/,
-    /Influence\s*25%/,
-    /Steadiness\s*25%/,
-    /Conscientiousness\s*25%/,
+    /Red · Dominance\s*75%/,
+    /Yellow · Influence\s*25%/,
+    /Green · Steadiness\s*25%/,
+    /Blue · Conscientiousness\s*25%/,
   ]);
-  await expect(page.getByRole('heading', { name: texts.strengths })).toBeVisible();
+  await expect(page.getByRole('heading', { name: texts.goodDay })).toBeVisible();
   await expect(page.getByText(en.notice)).toBeVisible();
 });
 
@@ -52,12 +52,12 @@ test('Take it again forgets the result and starts over', async ({ page }) => {
 test('a shared link shows the result as shared, on the side its numbers give', async ({ page }) => {
   await page.goto('./#r=90-60-10-20'); // x = 90+60−10−20 > 0 (active), y = 90+20−60−10 > 0 (task): D
   await expect(page.getByText(texts.sharedBanner)).toBeVisible();
-  await expect(heading(page)).toHaveText(en.styles.D.name);
+  await expect(heading(page)).toHaveText(styleLabel(en, 'D'));
   const point = page.locator('.chart .point');
   expect(Number(await point.getAttribute('cx'))).toBeGreaterThan(200); // D is top-right
   expect(Number(await point.getAttribute('cy'))).toBeLessThan(200);
   await expect(page.getByRole('button', { name: texts.takeAgain })).toHaveCount(0);
-  await page.getByRole('button', { name: texts.takeTest }).click();
+  await page.locator('.shared-banner').getByRole('button', { name: texts.takeTest }).click();
   await expect(heading(page)).toHaveText(en.ui.welcome.title);
   await expect(page).toHaveURL(/\/mindmap\/$/);
 });
@@ -65,7 +65,7 @@ test('a shared link shows the result as shared, on the side its numbers give', a
 test('a shared link opens in the reader’s own language', async ({ page }) => {
   await page.goto('./#r=60-50-30-20');
   await page.getByRole('button', { name: 'Galego' }).click();
-  await expect(heading(page)).toHaveText(`Entre ${gl.styles.D.name} e ${gl.styles.I.name}`);
+  await expect(heading(page)).toHaveText(`Entre ${styleLabel(gl, 'D')} e ${styleLabel(gl, 'I')}`);
   await expect(page.getByText(gl.ui.result.sharedBanner)).toBeVisible();
 });
 

@@ -50,13 +50,9 @@ describe('the language files', () => {
         'name',
         'tagline',
         'description',
-        'strengths',
-        'watchOuts',
         'goodDay',
         'badDay',
       ]);
-      expect(s.strengths).toHaveLength(4);
-      expect(s.watchOuts).toHaveLength(3);
       expect(s.goodDay).toHaveLength(3);
       expect(s.badDay).toHaveLength(3);
     }
@@ -134,7 +130,7 @@ describe('setLanguage', () => {
 
   it('returns deeply frozen dictionaries', () => {
     const dict = setLanguage('es');
-    expect(Object.isFrozen(dict.styles.D.strengths)).toBe(true);
+    expect(Object.isFrozen(dict.styles.D.goodDay)).toBe(true);
   });
 
   it('throws on an unknown language', () => {

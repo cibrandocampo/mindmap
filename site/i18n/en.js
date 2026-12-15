@@ -24,9 +24,6 @@ export default {
       sharedBanner: 'This is a result someone shared with you.',
       yourStyle: 'Your style',
       scoresHeading: 'Your scores',
-      strengths: 'Strengths',
-      watchOuts: 'Watch out for',
-      fourStyles: 'The four styles',
       share: 'Share',
       shareTitle: 'My DISC result on Mindmap',
       copied: 'Link copied',
@@ -99,17 +96,6 @@ export default {
       tagline: 'Directness, decisiveness and a focus on results.',
       description:
         'You tend to go straight to the point and to move things forward. You like challenges, decide quickly and feel comfortable taking responsibility when a situation needs someone to lead.',
-      strengths: [
-        'Making decisions under pressure',
-        'Taking the initiative',
-        'Keeping the focus on the goal',
-        'Facing problems head-on',
-      ],
-      watchOuts: [
-        'Deciding before hearing everyone out',
-        'A pace that can overwhelm others',
-        'Directness that can sound abrupt',
-      ],
       goodDay: [
         'You decide quickly and get things moving.',
         'You take charge when the group needs direction.',
@@ -127,17 +113,6 @@ export default {
       tagline: 'Sociability, enthusiasm and a focus on people.',
       description:
         'You tend to connect easily and to bring energy to a group. You enjoy sharing ideas, persuading and working with others, and you look for an atmosphere that is positive and lively.',
-      strengths: [
-        'Building relationships quickly',
-        'Motivating and inspiring others',
-        'Communicating ideas with enthusiasm',
-        'Adapting to new situations',
-      ],
-      watchOuts: [
-        'Losing track of the details',
-        'Optimism that underestimates risks',
-        'Starting more than you finish',
-      ],
       goodDay: [
         'You bring energy and get people on board.',
         'You share ideas with enthusiasm and connect easily.',
@@ -155,17 +130,6 @@ export default {
       tagline: 'Calm, reliability and a focus on cooperation.',
       description:
         'You tend to bring calm and consistency. You value good relationships, listen with patience and like to support others, preferring a steady pace and clear expectations to constant change.',
-      strengths: [
-        'Being someone others can count on',
-        'Listening with patience',
-        'Creating a cooperative atmosphere',
-        'Keeping a steady pace over time',
-      ],
-      watchOuts: [
-        'Resisting sudden changes',
-        'Finding it hard to say no',
-        'Keeping disagreement to yourself',
-      ],
       goodDay: [
         'You listen with patience and people feel heard.',
         'You are someone others can count on, day after day.',
@@ -183,17 +147,6 @@ export default {
       tagline: 'Care, precision and a focus on quality.',
       description:
         'You tend to think things through and to look after the details. You value accuracy, follow clear criteria and like to have the information you need before acting.',
-      strengths: [
-        'Analysing problems in depth',
-        'Paying attention to detail',
-        'Working in a systematic way',
-        'Keeping high quality standards',
-      ],
-      watchOuts: [
-        'Perfectionism that slows you down',
-        'Waiting for every fact before deciding',
-        'Being too critical of yourself or others',
-      ],
       goodDay: [
         'You think things through and get the details right.',
         'You bring order, method and clear criteria.',

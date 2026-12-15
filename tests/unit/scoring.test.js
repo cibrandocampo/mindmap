@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTIONS } from '../../site/js/questions.js';
 import {
+  defaultColour,
   BALANCED_RADIUS,
   resultFromPercentages,
   styleScores,
@@ -145,5 +146,26 @@ describe('resultFromPercentages', () => {
             checked += 1;
           }
     expect(checked).toBe(11 ** 4);
+  });
+});
+
+describe('defaultColour', () => {
+  const pick = (p) => defaultColour(resultFromPercentages(p), p);
+
+  it('is the style of a result in a quadrant, even when another % is higher', () => {
+    expect(pick({ D: 60, I: 65, S: 0, C: 10 })).toBe('D');
+  });
+
+  it('between two styles: the higher of the two, the first in reading order on a tie', () => {
+    expect(pick({ D: 60, I: 50, S: 30, C: 20 })).toBe('D'); // D-I
+    expect(pick({ D: 20, I: 30, S: 50, C: 60 })).toBe('C'); // C-S, C higher
+    expect(pick({ D: 30, I: 60, S: 60, C: 30 })).toBe('S'); // S-I tie: S first
+    expect(pick({ D: 60, I: 30, S: 30, C: 60 })).toBe('C'); // C-D tie: C first
+  });
+
+  it('balanced: the highest of the four, in D I S C order on a tie', () => {
+    expect(pick({ D: 50, I: 50, S: 55, C: 50 })).toBe('S');
+    expect(pick({ D: 50, I: 50, S: 50, C: 50 })).toBe('D');
+    expect(pick({ D: 40, I: 50, S: 40, C: 50 })).toBe('I');
   });
 });

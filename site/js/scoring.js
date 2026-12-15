@@ -54,3 +54,16 @@ export function resultFromPercentages(p) {
     xn === 0 ? (yn > 0 ? ['C', 'D'] : ['S', 'I']) : xn > 0 ? ['D', 'I'] : ['C', 'S'];
   return { kind: 'between', styles: neighbours, position };
 }
+
+/**
+ * The colour "Your colour" starts on for your own result: your style; between two styles, the higher
+ * of the two (the first in reading order on a tie); balanced, the highest of the four (STYLES order
+ * on a tie).
+ */
+export function defaultColour(result, percentages) {
+  if (result.kind === 'style') return result.style;
+  const candidates = result.kind === 'between' ? result.styles : STYLES;
+  return candidates.reduce((best, style) =>
+    percentages[style] > percentages[best] ? style : best,
+  );
+}

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import en from '../../site/i18n/en.js';
 import gl from '../../site/i18n/gl.js';
-import { answerAll, answerRange, favour } from './helpers/answers.js';
+import { answerAll, answerRange, favour, styleLabel } from './helpers/answers.js';
 
 // Favouring D: D statements 5 (its 2 reversed count 1), the rest 1 (their 2 reversed count 5):
 // D = (6·5 + 2·1)/8 = 4 → 75 %; I, S, C = (6·1 + 2·5)/8 = 2 → 25 %, so #r=75-25-25-25.
@@ -14,7 +14,7 @@ test('a full run by keyboard ends on the result with the percentages in the addr
   await page.goto('./');
   await answerAll(page, en, favour('D'));
   await expect(page).toHaveURL(/#r=75-25-25-25$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.styles.D.name);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(styleLabel(en, 'D'));
 });
 
 test('a full run by clicking gives the same result', async ({ page }) => {
@@ -55,7 +55,7 @@ test('switching language mid-test keeps the statement and the answers', async ({
   await expect(page.getByRole('progressbar', { name: 'Afirmación 10 de 32' })).toBeVisible();
   await answerRange(page, gl, favour('D'), { from: 9 });
   await expect(page).toHaveURL(/#r=75-25-25-25$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(gl.styles.D.name);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(styleLabel(gl, 'D'));
 });
 
 test.describe('advance timing', () => {
