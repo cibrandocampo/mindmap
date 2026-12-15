@@ -5,10 +5,11 @@ export default {
     appName: 'Mindmap',
     languageLabel: 'Language',
     languages: { gl: 'Galego', es: 'Español', en: 'English' },
+    styleLabel: '{colour} · {name}',
     welcome: {
       title: 'How do you tend to act?',
       intro:
-        'DISC describes four behavioural styles: Dominance, Influence, Steadiness and Conscientiousness. Everyone has a bit of each; this test shows which ones stand out in you.',
+        'DISC describes four behavioural styles, each with a colour: red (Dominance), yellow (Influence), green (Steadiness) and blue (Conscientiousness). Find out which ones stand out in you, how you act on a good and on a bad day, and how to communicate with each of the others.',
       length:
         '32 statements, about 5 minutes. There are no right or wrong answers: go with your first impression.',
       privacy: 'Your answers never leave this page. Nothing is stored or sent.',
@@ -41,6 +42,19 @@ export default {
         active: 'Active pace',
         measured: 'Measured pace',
       },
+      goodDay: 'On a good day',
+      badDay: 'On a bad day',
+      communicateHeading: 'Communicating with the others',
+      communicateShared: 'How to communicate with this person',
+      yourColour: 'Your colour',
+      pickColour:
+        'Pick your colour to see how the two of you communicate, or take the test to find it out.',
+      withColour: 'With {label}',
+      pairCommunicate: 'How to communicate',
+      pairBadDay: 'Their bad day, with you',
+      pairClash: 'Where you clash',
+      pairComplement: 'What you bring each other',
+      fourColours: 'The four colours',
     },
   },
   scale: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
@@ -80,6 +94,7 @@ export default {
   },
   styles: {
     D: {
+      colour: 'Red',
       name: 'Dominance',
       tagline: 'Directness, decisiveness and a focus on results.',
       description:
@@ -95,8 +110,19 @@ export default {
         'A pace that can overwhelm others',
         'Directness that can sound abrupt',
       ],
+      goodDay: [
+        'You decide quickly and get things moving.',
+        'You take charge when the group needs direction.',
+        'You face problems head-on and keep the focus on the goal.',
+      ],
+      badDay: [
+        'You push for speed and stop listening.',
+        'Your directness comes across as blunt or impatient.',
+        'You decide for others without asking them.',
+      ],
     },
     I: {
+      colour: 'Yellow',
       name: 'Influence',
       tagline: 'Sociability, enthusiasm and a focus on people.',
       description:
@@ -112,8 +138,19 @@ export default {
         'Optimism that underestimates risks',
         'Starting more than you finish',
       ],
+      goodDay: [
+        'You bring energy and get people on board.',
+        'You share ideas with enthusiasm and connect easily.',
+        'You find the bright side and lift the mood.',
+      ],
+      badDay: [
+        'You talk more than you listen.',
+        'You jump from idea to idea and leave things half done.',
+        'You gloss over details and promise more than you can deliver.',
+      ],
     },
     S: {
+      colour: 'Green',
       name: 'Steadiness',
       tagline: 'Calm, reliability and a focus on cooperation.',
       description:
@@ -129,8 +166,19 @@ export default {
         'Finding it hard to say no',
         'Keeping disagreement to yourself',
       ],
+      goodDay: [
+        'You listen with patience and people feel heard.',
+        'You are someone others can count on, day after day.',
+        'You keep the group calm and working together.',
+      ],
+      badDay: [
+        'Changes are hard for you, especially sudden ones.',
+        'You say yes when you mean no.',
+        'You keep your disagreement to yourself until it builds up.',
+      ],
     },
     C: {
+      colour: 'Blue',
       name: 'Conscientiousness',
       tagline: 'Care, precision and a focus on quality.',
       description:
@@ -145,6 +193,16 @@ export default {
         'Perfectionism that slows you down',
         'Waiting for every fact before deciding',
         'Being too critical of yourself or others',
+      ],
+      goodDay: [
+        'You think things through and get the details right.',
+        'You bring order, method and clear criteria.',
+        'You spot the problems others miss.',
+      ],
+      badDay: [
+        'You get stuck waiting for more information before deciding.',
+        'Your eye for flaws turns into criticism of yourself or others.',
+        'You withdraw and go quiet when things get messy.',
       ],
     },
   },

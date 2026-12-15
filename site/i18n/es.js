@@ -5,10 +5,11 @@ export default {
     appName: 'Mindmap',
     languageLabel: 'Idioma',
     languages: { gl: 'Galego', es: 'Español', en: 'English' },
+    styleLabel: '{colour} · {name}',
     welcome: {
       title: '¿Cómo sueles actuar?',
       intro:
-        'DISC describe cuatro estilos de comportamiento: Dominancia, Influencia, Estabilidad y Conciencia. Todo el mundo tiene un poco de cada uno; este test muestra cuáles destacan en ti.',
+        'DISC describe cuatro estilos de comportamiento, cada uno con un color: rojo (Dominancia), amarillo (Influencia), verde (Estabilidad) y azul (Conciencia). Descubre cuáles destacan en ti, cómo eres en un día bueno y en uno malo, y cómo comunicarte con cada uno de los demás.',
       length:
         '32 afirmaciones, unos 5 minutos. No hay respuestas buenas ni malas: déjate llevar por tu primera impresión.',
       privacy: 'Tus respuestas nunca salen de esta página. No se guarda ni se envía nada.',
@@ -41,6 +42,18 @@ export default {
         active: 'Ritmo activo',
         measured: 'Ritmo pausado',
       },
+      goodDay: 'En un día bueno',
+      badDay: 'En un día malo',
+      communicateHeading: 'Cómo comunicarte con los demás',
+      communicateShared: 'Cómo comunicarte con esta persona',
+      yourColour: 'Tu color',
+      pickColour: 'Elige tu color para ver cómo os comunicáis, o haz el test para descubrirlo.',
+      withColour: 'Con {label}',
+      pairCommunicate: 'Cómo comunicarte',
+      pairBadDay: 'Su día malo, contigo',
+      pairClash: 'Dónde chocáis',
+      pairComplement: 'Qué os aportáis',
+      fourColours: 'Los cuatro colores',
     },
   },
   scale: [
@@ -86,6 +99,7 @@ export default {
   },
   styles: {
     D: {
+      colour: 'Rojo',
       name: 'Dominancia',
       tagline: 'Franqueza, decisión y foco en los resultados.',
       description:
@@ -101,8 +115,19 @@ export default {
         'Un ritmo que puede abrumar a los demás',
         'Una franqueza que puede sonar brusca',
       ],
+      goodDay: [
+        'Decides con rapidez y pones las cosas en marcha.',
+        'Tomas el mando cuando el grupo necesita una dirección.',
+        'Afrontas los problemas de frente y mantienes el foco en el objetivo.',
+      ],
+      badDay: [
+        'Presionas para ir rápido y dejas de escuchar.',
+        'Tu franqueza suena brusca o impaciente.',
+        'Decides por los demás sin preguntarles.',
+      ],
     },
     I: {
+      colour: 'Amarillo',
       name: 'Influencia',
       tagline: 'Sociabilidad, entusiasmo y foco en las personas.',
       description:
@@ -118,8 +143,19 @@ export default {
         'Un optimismo que subestima los riesgos',
         'Empezar más cosas de las que terminas',
       ],
+      goodDay: [
+        'Contagias energía y sumas a la gente.',
+        'Compartes ideas con entusiasmo y conectas con facilidad.',
+        'Ves el lado bueno y levantas el ánimo.',
+      ],
+      badDay: [
+        'Hablas más de lo que escuchas.',
+        'Saltas de una idea a otra y dejas cosas a medias.',
+        'Pasas por alto los detalles y prometes más de lo que puedes cumplir.',
+      ],
     },
     S: {
+      colour: 'Verde',
       name: 'Estabilidad',
       tagline: 'Calma, fiabilidad y foco en la cooperación.',
       description:
@@ -135,8 +171,19 @@ export default {
         'Que te cueste decir que no',
         'Guardarte los desacuerdos',
       ],
+      goodDay: [
+        'Escuchas con paciencia y la gente se siente escuchada.',
+        'Eres alguien con quien se puede contar, día tras día.',
+        'Mantienes al grupo tranquilo y trabajando en equipo.',
+      ],
+      badDay: [
+        'Te cuestan los cambios, sobre todo los repentinos.',
+        'Dices que sí cuando quieres decir que no.',
+        'Te guardas el desacuerdo hasta que se acumula.',
+      ],
     },
     C: {
+      colour: 'Azul',
       name: 'Conciencia',
       tagline: 'Cuidado, precisión y foco en la calidad.',
       description:
@@ -151,6 +198,16 @@ export default {
         'Un perfeccionismo que te frena',
         'Esperar a tener todos los datos para decidir',
         'Una exigencia excesiva contigo o con los demás',
+      ],
+      goodDay: [
+        'Piensas las cosas a fondo y cuidas los detalles.',
+        'Aportas orden, método y criterios claros.',
+        'Detectas los problemas que a otras personas se les escapan.',
+      ],
+      badDay: [
+        'Te bloqueas esperando más información antes de decidir.',
+        'Tu ojo para los fallos se convierte en crítica hacia ti o hacia los demás.',
+        'Te retiras y te quedas en silencio cuando las cosas se complican.',
       ],
     },
   },
