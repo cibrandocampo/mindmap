@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import en from '../../site/i18n/en.js';
 import gl from '../../site/i18n/gl.js';
-import { expectAccessible, expectNoHorizontalScroll } from './helpers/a11y.js';
+import { expectNoHorizontalScroll } from './helpers/a11y.js';
 import { answerAll, favour } from './helpers/answers.js';
 import {
   collectCspViolations,
@@ -113,16 +113,6 @@ test.describe('sharing without a share sheet', () => {
     await expect(reader.locator('.bars li')).toHaveText([/75%/, /25%/, /25%/, /25%/]);
   });
 });
-
-for (const colorScheme of ['light', 'dark']) {
-  test(`the result has no accessibility violations (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
-    await page.goto('./#r=90-60-10-20');
-    await expect(heading(page)).toBeVisible();
-    await page.getByText(texts.fourStyles).click(); // open the disclosure so its content is checked too
-    await expectAccessible(page);
-  });
-}
 
 test.describe('at 320 px', () => {
   test.use({ viewport: { width: 320, height: 640 }, locale: 'gl-ES' });

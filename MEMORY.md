@@ -9,8 +9,8 @@ are local (git-ignored), so a fresh clone does not have them.
 
 - **Answer format** (2026-12): one statement per screen, agreement on a 1–5 scale. **Why**: easier to
   translate faithfully into three languages and to score than "most / least like me" word groups.
-- **Item source** (2026-12): half of the 32 statements are adapted from the IPIP (public domain, may
-  be edited and translated freely), half written for Mindmap; Galician and Spanish translations are
+- **Item source** (2026-12): 17 of the 32 statements are adapted from the IPIP (public domain, may
+  be edited and translated freely), 15 written for Mindmap; Galician and Spanish translations are
   Mindmap's own, never a third party's (a user-supplied reference test had IPIP items in its own
   Spanish wording). **Why**: some research grounding without licence risk, and control over the
   professional, non-invasive tone the user asked for.
@@ -19,10 +19,40 @@ are local (git-ignored), so a fresh clone does not have them.
   or a bundler, and no runtime dependency means nothing to update or audit in production.
 - **Nothing stored, nothing sent** (2026-12): no storage APIs, no third-party origins, no analytics.
   **Why**: a product requirement from the start; reloading forgets everything.
+- **Result geometry** (2026-12): the result is decided on integer percentages, not floats:
+  `x = I+S−D−C`, `y = D+I−S−C` (−200…200); balanced when x² + y² < 30² (radius 0.15, exclusive);
+  exactly on an axis → "between" the two neighbouring styles. **Why**: with floats, 60-50-30-20 gives
+  x = 2.8e-17 instead of 0 and an "on the axis" result would land in a quadrant at random.
+- **Share link** (2026-12): `#r=D-I-S-C`, the four integer percentages only, one canonical spelling
+  (no leading zeros, nothing extra). A fragment, not a query string: browsers never send it to the
+  server, so sharing keeps "nothing sent". Opened links show the result as shared, in the reader's
+  language.
+- **Answers as buttons, not radios** (2026-12): a `role="group"` of five `aria-pressed` buttons.
+  **Why**: choosing advances to the next statement; on a radio group, arrow keys change the selection
+  and would advance on every press.
+- **Texts as ES modules** (2026-12): `site/i18n/*.js` export objects, not JSON files. **Why**: JSON
+  module imports are only newly Baseline (2025) and `fetch` would be a request to keep track of.
+- **Back on the first statement** (2026-12): `disabled`, not a way back to the welcome screen: the
+  welcome has nothing the test needs, and nothing can be lost by navigating.
 
 ## Gotchas
 
+- **Chromium and the bare host `web`**: Chromium upgrades `http://web` to HTTPS (and ignores
+  `--unsafely-treat-insecure-origin-as-secure` for storage APIs), so E2E tests failed to connect. The
+  `tools` container shares the `web` container's network (`network_mode: service:web`) and tests run
+  against `http://localhost/mindmap/`, which is also a secure context (clipboard, caches).
+- **`vi.waitFor` returning a value**: it only retries while the callback throws; returning `null`
+  resolves at once. Throw until the element exists.
+- **Focus on headings**: screens move focus to their `<h1>` (`tabindex="-1"`); after keyboard use
+  Chromium draws `:focus-visible` on it, so `h1[tabindex='-1']:focus` has no outline.
+
 ## Environment
+
+- **Local URL is `/mindmap/`**: the `web` service serves `site/` under `/mindmap/` (host port 18080)
+  so relative paths behave exactly as on GitHub Pages; a path that works at `/` but not under the
+  sub-path is caught locally.
+- **`HOST_UID` / `HOST_GID`**: the `tools` container runs as the host user (default 1000:1000; CI
+  exports the runner's ids) so `node_modules`, reports and screenshots are not root-owned.
 
 - **Repository**: `cibrandocampo/mindmap`, public (GitHub Pages needs it on the free plan). Site at
   `https://cibrandocampo.github.io/mindmap/` once Pages is enabled with "GitHub Actions" as source.
@@ -31,5 +61,7 @@ are local (git-ignored), so a fresh clone does not have them.
 
 ## Current context
 
-- **Bootstrap** (2026-12): Claude configuration in place, adapted from the `nudge` project. Next: the
-  first plan (toolchain, item bank, scoring, chart, three languages).
+- **First version** (2026-12): plan `docs/plans/first-version.md` implemented on
+  `feat/first-version` (welcome, 32 statements, result with chart and sharing, three languages, CI
+  and the Pages workflow). Pending with the maintainer: wording review in gl/es/en, a look on a real
+  phone (share sheet), enabling Pages ("GitHub Actions" source) and branch protection.

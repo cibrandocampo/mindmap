@@ -1,5 +1,15 @@
 # Mindmap — first version
 
+> **Implemented** (2026-12, branch `feat/first-version`, tasks T001–T009). Deviations from the design
+> below:
+> - Every request runs against `http://localhost/mindmap/` with `tools` sharing `web`'s network:
+>   Chromium upgrades the bare host `web` to HTTPS.
+> - Item bank: 17 statements adapted from the IPIP (public domain), 15 written for Mindmap.
+> - Chart: axis labels are HTML around the SVG and the quadrants carry letters, with the names in
+>   the bars below; at 320 px, labels inside the SVG would be about 10 px.
+> - Back is disabled on the first statement; it does not return to the welcome screen.
+> - `renderResult` takes one `onRestart` for both "Take it again" and "Take the test".
+
 ## Context
 
 Mindmap is a DISC personality test that runs entirely in the browser (see `CLAUDE.md`). The

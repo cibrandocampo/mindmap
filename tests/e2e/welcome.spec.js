@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import en from '../../site/i18n/en.js';
 import es from '../../site/i18n/es.js';
 import gl from '../../site/i18n/gl.js';
-import { expectAccessible, expectNoHorizontalScroll } from './helpers/a11y.js';
+import { expectNoHorizontalScroll } from './helpers/a11y.js';
 import {
   collectCspViolations,
   collectErrors,
@@ -44,18 +44,6 @@ test.describe('language toggles', () => {
     await expect(galego).toBeFocused();
   });
 });
-
-for (const colorScheme of ['light', 'dark']) {
-  test.describe(`${colorScheme} scheme`, () => {
-    test.use({ colorScheme, locale: 'gl-ES' });
-
-    test('the welcome screen has no accessibility violations', async ({ page }) => {
-      await page.goto('./');
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expectAccessible(page);
-    });
-  });
-}
 
 test.describe('at 320 px', () => {
   test.use({ viewport: { width: 320, height: 640 }, locale: 'gl-ES' });

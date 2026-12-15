@@ -1,15 +1,43 @@
 # Mindmap
 
-A DISC personality test that runs entirely in your browser. Answer one statement at a time on a
-1–5 scale and see where your style falls on a two-axis chart: task- or people-oriented, measured or
-active.
+A DISC personality test that runs entirely in your browser. Answer 32 statements, one at a time, on a
+1–5 scale, and see where your style falls on a two-axis chart: task- or people-focused, measured or
+active pace.
 
-- **Galician, Spanish and English.**
-- **Private by design**: no backend, no cookies, no storage, no analytics. Your answers never leave
-  the page, and reloading forgets them.
-- **A self-reflection tool**, not a validated psychometric instrument.
+**Try it: <https://cibrandocampo.github.io/mindmap/>**
 
-> Work in progress: the first version is being planned.
+![The result screen: the style, the quadrant chart with the person's point, and the four scores](docs/screenshot.png)
+
+- **Galician, Spanish and English**, picked from your browser and switchable at any time.
+- **Private by design**: no backend, no cookies, no storage, no analytics, no third-party requests.
+  Your answers never leave the page, and reloading forgets them.
+- **Shareable**: the result link carries only the four percentages (`#r=75-63-38-38`), in the part of
+  the address that is never sent to a server. Whoever opens it sees the result in their own language.
+
+## How the result is computed
+
+Each style (Dominance, Influence, Steadiness, Conscientiousness) has 8 statements; its score is the
+average agreement, as a percentage. The point on the chart is (Influence + Steadiness − Dominance −
+Conscientiousness) across and (Dominance + Influence − Steadiness − Conscientiousness) up: its
+quadrant names your style, and a point near the centre is a balanced profile.
+
+## About the statements
+
+17 of the 32 statements are adapted from the
+[International Personality Item Pool](https://ipip.ori.org/) (public domain); the other 15 were
+written for Mindmap. Mindmap is a tool for self-reflection, **not a validated psychometric test**:
+styles describe tendencies, not abilities or types, and should not be used for hiring or diagnosis.
+
+## Run it locally
+
+Everything runs in Docker; nothing is installed on the host.
+
+```sh
+docker compose -f dev/docker-compose.yml up -d web        # the site at http://localhost:18080/mindmap/
+docker compose -f dev/docker-compose.yml run --rm tools npm ci
+docker compose -f dev/docker-compose.yml run --rm tools npm test            # unit tests
+docker compose -f dev/docker-compose.yml run --rm tools npx playwright test # end-to-end tests
+```
 
 ## Development
 

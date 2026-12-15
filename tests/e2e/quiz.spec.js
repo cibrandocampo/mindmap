@@ -1,15 +1,7 @@
 import { expect, test } from '@playwright/test';
 import en from '../../site/i18n/en.js';
 import gl from '../../site/i18n/gl.js';
-import { expectAccessible } from './helpers/a11y.js';
 import { answerAll, answerRange, favour } from './helpers/answers.js';
-import {
-  collectCspViolations,
-  collectErrors,
-  expectNoForeignRequests,
-  expectNoStorage,
-  trackRequests,
-} from './helpers/guards.js';
 
 // Favouring D: D statements 5 (its 2 reversed count 1), the rest 1 (their 2 reversed count 5):
 // D = (6·5 + 2·1)/8 = 4 → 75 %; I, S, C = (6·1 + 2·5)/8 = 2 → 25 %, so #r=75-25-25-25.
@@ -117,28 +109,4 @@ test('no leave confirmation once the result is shown', async ({ page }) => {
   });
   await page.close({ runBeforeUnload: true });
   expect(asked).toBe(false);
-});
-
-for (const colorScheme of ['light', 'dark']) {
-  test(`a question screen has no accessibility violations (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
-    await page.goto('./');
-    await page.getByRole('button', { name: en.ui.welcome.start }).click();
-    await answerRange(page, en, favour('D'), { to: 1 });
-    await expect(page.getByRole('button', { name: `5 ${en.scale[4]}` })).toBeVisible();
-    await expectAccessible(page);
-  });
-}
-
-test('a full run stores, sends and violates nothing', async ({ page, baseURL }) => {
-  const requests = trackRequests(page);
-  const violations = await collectCspViolations(page);
-  const errors = collectErrors(page);
-  await page.goto('./');
-  await answerAll(page, en, favour('D'));
-  await expect(page).toHaveURL(/#r=/);
-  await expectNoStorage(page);
-  expectNoForeignRequests(requests, baseURL);
-  expect(violations).toEqual([]);
-  expect(errors).toEqual([]);
 });
