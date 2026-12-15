@@ -2,19 +2,88 @@
 // life of the page.
 import { createLanguagePicker } from './language-picker.js';
 import { pickLanguage, setLanguage } from './i18n.js';
+import { createQuiz } from './quiz.js';
+import { renderQuestion } from './screens/question.js';
+import { renderResult } from './screens/result.js';
 import { renderWelcome } from './screens/welcome.js';
+import { styleScores, toPercentages } from './scoring.js';
+import { encodeFragment } from './share.js';
 
+const ADVANCE_DELAY = 300; // ms between choosing an answer and the next statement
 const app = document.getElementById('app');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const state = {
   lang: pickLanguage(navigator.languages ?? []),
   dict: null,
+  quiz: null,
+  screen: null, // what the current render returned: { focus, dispose? }
   render: null, // re-renders the current screen in the current language
 };
 
-function showWelcome() {
-  state.render = () => renderWelcome(app, state.dict, { onStart: () => {} });
+/** Shows a screen; `focus` moves focus into it (on navigation, not on first load or language change). */
+function show(render, { focus }) {
+  state.render = () => {
+    state.screen?.dispose?.();
+    state.screen = render();
+  };
   state.render();
+  if (focus) state.screen.focus();
+}
+
+// Asks before leaving while a test is half answered.
+function confirmLeave(event) {
+  event.preventDefault();
+}
+
+function updateLeaveGuard() {
+  if (state.quiz?.answered > 0) addEventListener('beforeunload', confirmLeave);
+  else removeEventListener('beforeunload', confirmLeave);
+}
+
+function showWelcome({ focus }) {
+  show(() => renderWelcome(app, state.dict, { onStart: startQuiz }), { focus });
+}
+
+function startQuiz() {
+  state.quiz = createQuiz();
+  showQuestion();
+}
+
+function showQuestion() {
+  const { quiz } = state;
+  show(
+    () =>
+      renderQuestion(app, state.dict, {
+        id: quiz.question.id,
+        index: quiz.index,
+        total: quiz.total,
+        value: quiz.answers[quiz.question.id],
+        delay: reducedMotion.matches ? 0 : ADVANCE_DELAY,
+        onAnswer,
+        onBack,
+      }),
+    { focus: true },
+  );
+}
+
+function onAnswer(value) {
+  const done = state.quiz.answer(value);
+  if (done) finish();
+  else showQuestion();
+  updateLeaveGuard();
+}
+
+function onBack() {
+  state.quiz.back();
+  showQuestion();
+}
+
+function finish() {
+  const percentages = toPercentages(styleScores(state.quiz.answers));
+  state.quiz = null;
+  history.replaceState(null, '', `#${encodeFragment(percentages)}`);
+  show(() => renderResult(app, state.dict, percentages), { focus: true });
 }
 
 const picker = createLanguagePicker(document.getElementById('language'), {
@@ -28,5 +97,5 @@ const picker = createLanguagePicker(document.getElementById('language'), {
 
 state.dict = setLanguage(state.lang);
 picker.update(state.dict, state.lang);
-showWelcome();
+showWelcome({ focus: false });
 app.dataset.ready = 'true';

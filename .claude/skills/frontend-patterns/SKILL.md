@@ -49,11 +49,15 @@ different meanings.
 
 ## Accessibility (WCAG 2.2 AA, mandatory)
 
-- The 1–5 answer is a real `<fieldset>` + `<legend>` (the question) with five radio inputs, each
-  labelled with its number and its meaning ("1 — Strongly disagree"). Keyboard: arrows choose,
-  Enter / a Next button advances; focus moves to the new question's legend.
-- Progress is announced ("Question 7 of 28") and also shown visually.
-- Back is always possible; changing an earlier answer keeps the later ones.
+- The 1–5 answer is a `role="group"` labelled by the statement (the screen's `<h1>`) with five
+  `<button type="button">`, each showing its number and its meaning, `aria-pressed="true"` on the
+  current answer. Not radio inputs: here choosing *is* the action (it advances), and arrow keys on a
+  radio group change the selection, which would advance on every arrow press. Keys `1`–`5` answer
+  anywhere on the screen; focus moves to the new statement's heading.
+- Progress: a native `<progress>` named "Statement 7 of 32" plus the visible "7 / 32" (hidden from
+  assistive tech, the bar already says it). Never focus the `<progress>`.
+- Back works from every statement but the first (where it is `disabled`); changing an earlier
+  answer keeps the later ones, and navigation never drops an answer.
 - The chart has a text alternative: the scores and the resulting style in words, not just the point.
   Colour is never the only carrier of meaning (quadrant labels are text).
 - Targets ≥ 44×44 px; visible focus; `prefers-reduced-motion` honoured; works at 320 px and 200 % zoom.
