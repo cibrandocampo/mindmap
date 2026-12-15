@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.npm-cache/
+.claude/
+docs/
+package-lock.json
+*.md

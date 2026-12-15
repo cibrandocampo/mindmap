@@ -34,7 +34,7 @@ DC="docker compose -f dev/docker-compose.yml"
 | Unit tests | `$DC run --rm tools npx vitest run [tests/unit/<file>]` |
 | Coverage | `$DC run --rm tools npm run test:coverage` (thresholds in `vitest.config.js`) |
 | E2E | `$DC up -d web`, then `$DC run --rm tools npx playwright test --retries=0 --trace=retain-on-failure` |
-| Look at it | screenshots from a throwaway Playwright script in the `tools` container against `http://web`, saved under the evidence dir |
+| Look at it | screenshots from a throwaway Playwright script in the `tools` container against `http://localhost/mindmap/`, saved under the evidence dir |
 
 ## Step 1 — Read
 

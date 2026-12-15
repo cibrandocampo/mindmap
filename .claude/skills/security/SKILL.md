@@ -12,9 +12,9 @@ plans, `MEMORY.md`, PR bodies): describe the fix, not the weakness.
 
 | Area | What is in place |
 |---|---|
-| Data | Answers live in JS memory only. No cookies, Web Storage, IndexedDB, Cache API, Service Worker, `postMessage` to other origins. The E2E no-storage guard fails otherwise |
-| Network | The page requests only its own static files. No analytics, fonts, CDNs, images or scripts from another origin |
-| CSP | GitHub Pages cannot set headers, so a `<meta http-equiv="Content-Security-Policy">` in `index.html`: `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'`. The E2E fails on any `securitypolicyviolation` |
+| Data | Answers live in JS memory only. No cookies, Web Storage, IndexedDB, Cache API, Service Worker, `postMessage` to other origins. `expectNoStorage` in the E2E guards fails otherwise |
+| Network | The page requests only its own static files (`connect-src 'none'`: no `fetch` at all). No analytics, fonts, CDNs, images or scripts from another origin. `expectNoForeignRequests` fails on any request outside the site's base URL |
+| CSP | GitHub Pages cannot set headers, so a `<meta http-equiv="Content-Security-Policy">` in `index.html`: `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'`. `tests/unit/csp.test.js` pins the string; the E2E guards (`tests/e2e/helpers/guards.js`) fail on any `securitypolicyviolation` |
 | Other headers | `<meta name="referrer" content="no-referrer">`. Framing cannot be blocked without headers: accepted, nothing on the page is worth clickjacking |
 | DOM | Text through `textContent`; no `innerHTML`, `eval`, `new Function` or string timers |
 | Supply chain | No runtime dependency. Dev dependencies pinned in `package-lock.json`, installed with `npm ci`; `npm audit` in CI; actions pinned to their major |

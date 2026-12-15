@@ -31,22 +31,33 @@ different meanings.
 
 ## i18n
 
-- One file per language: `site/i18n/gl.json`, `es.json`, `en.json`, same keys in the same order.
-  Questions and result texts live there too (`disc-model`).
-- Every visible string goes through the i18n module, including `aria-label`, `<title>` and the chart's
-  accessible description. `<html lang>` follows the chosen language.
-- A unit test fails if a key is missing or empty in any language.
+- One ES module per language: `site/i18n/gl.js`, `es.js`, `en.js`, each `export default { ui, scale,
+  questions, styles, results, notice }` with the same keys in the same order. Questions (by id
+  `q01`–`q32`) and result texts live there too (`disc-model`). Not JSON: JSON module imports are
+  Baseline 2025 (newly available, not widely until late 2027) and `fetch` would need `connect-src`.
+- `site/js/i18n.js`: `LANGS`, `pickLanguage(navigator.languages)` (first `gl`/`es`/`en` primary
+  subtag, else `en`), `t(dict, 'dotted.key', vars)` (fills `{name}`; a missing key or value throws),
+  `setLanguage(lang)` (sets `<html lang>` and the title, returns the deeply frozen dictionary).
+  Lists (`scale`, `strengths`, `watchOuts`) are read from the dictionary directly.
+- Every visible string comes from the dictionary, including `aria-label`, `<title>` and the chart's
+  accessible description.
+- `tests/unit/i18n.test.js` fails if a key is missing, extra, out of order or empty in any language,
+  or a placeholder the screens use cannot be filled.
 - Galician follows the current RAG norm; Spanish is neutral (peninsular spelling); English is plain
   British or American, consistent within the file. Use gender-neutral wording where the language
   allows it.
 
 ## Accessibility (WCAG 2.2 AA, mandatory)
 
-- The 1–5 answer is a real `<fieldset>` + `<legend>` (the question) with five radio inputs, each
-  labelled with its number and its meaning ("1 — Strongly disagree"). Keyboard: arrows choose,
-  Enter / a Next button advances; focus moves to the new question's legend.
-- Progress is announced ("Question 7 of 28") and also shown visually.
-- Back is always possible; changing an earlier answer keeps the later ones.
+- The 1–5 answer is a `role="group"` labelled by the statement (the screen's `<h1>`) with five
+  `<button type="button">`, each showing its number and its meaning, `aria-pressed="true"` on the
+  current answer. Not radio inputs: here choosing *is* the action (it advances), and arrow keys on a
+  radio group change the selection, which would advance on every arrow press. Keys `1`–`5` answer
+  anywhere on the screen; focus moves to the new statement's heading.
+- Progress: a native `<progress>` named "Statement 7 of 32" plus the visible "7 / 32" (hidden from
+  assistive tech, the bar already says it). Never focus the `<progress>`.
+- Back works from every statement but the first (where it is `disabled`); changing an earlier
+  answer keeps the later ones, and navigation never drops an answer.
 - The chart has a text alternative: the scores and the resulting style in words, not just the point.
   Colour is never the only carrier of meaning (quadrant labels are text).
 - Targets ≥ 44×44 px; visible focus; `prefers-reduced-motion` honoured; works at 320 px and 200 % zoom.
@@ -54,9 +65,30 @@ different meanings.
 
 ## Visual system
 
-Not designed yet: the first visual plan fills this section (palette, type, layout, light/dark,
-quadrant colours) with the `frontend-design` process, and records the tokens in `site/css/tokens.css`.
-After that, new screens follow it and are critiqued with screenshots (light, dark, 320 px).
+Concept: "a map of how you act". The **four-colour quadrant mark** (`quadrantMark()` in `chart.js`:
+D top-left, I top-right, S bottom-right, C bottom-left) is the one bold element; it opens the welcome
+screen and becomes the result chart. Everything else is quiet: cool neutral page, ink text, no cards,
+gradients, shadows or eyebrow labels.
+
+- **Tokens** (`site/css/tokens.css`, light by default, dark through `@media (prefers-color-scheme:
+  dark)` on `:root`; `light-dark()` is not used, it is only newly available):
+  `--c-bg`, `--c-surface`, `--c-ink`, `--c-muted` (≥ 4.5:1 on bg), `--c-line` (control borders,
+  ≥ 3:1), `--c-d` coral, `--c-i` sunflower, `--c-s` sea green, `--c-c` atlantic blue (the familiar
+  DISC red/yellow/green/blue, muted), `--c-on-style` (dark text on a style colour, both schemes);
+  `--font`, `--text-body` 1.125rem, `--text-small`, `--text-statement`, `--text-title` (clamp, max
+  ≤ 2.5× min); `--space-1`…`--space-6`; `--radius`; `--measure` 38rem; `--target` 2.75rem (44 px);
+  `--focus-ring`; `--duration`.
+- **Type**: Atkinson Hyperlegible Next (variable, OFL), self-hosted in `site/fonts/` with `OFL.txt`,
+  copied from the `@fontsource-variable/atkinson-hyperlegible-next` dev dependency by `npm run fonts`
+  (re-run after updating it). One family; hierarchy by size and weight (760 for titles).
+- **Layout**: one left-aligned column, `--measure` wide, centred; header with the name and the
+  language toggles (wraps at 320 px).
+- **Shared classes** (`site/css/app.css`): `.stack` (vertical rhythm), `.button` (ink fill) and
+  `.button.secondary` (outline), `.language` toggles, `.mark`, `.fill-D/I/S/C`, `.visually-hidden`.
+- **Colour is never alone**: style colours always come with the letter or the name.
+- **Language selector**: three buttons in a labelled group, `aria-pressed` on the current one, each
+  name in its own language with its `lang` attribute; updated in place so focus stays.
+- New screens follow this system and are critiqued with screenshots (light, dark, 320 px).
 
 ## Required for every frontend change
 

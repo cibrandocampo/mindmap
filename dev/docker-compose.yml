@@ -1,0 +1,33 @@
+# Development environment. Nothing runs on the host: `web` serves site/ as GitHub Pages will
+# (under /mindmap/), `tools` runs npm, ESLint, Prettier, Vitest and Playwright.
+#   docker compose -f dev/docker-compose.yml up -d web
+#   docker compose -f dev/docker-compose.yml run --rm tools <command>
+name: mindmap-dev
+
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - '18080:80'
+    volumes:
+      - ../site:/usr/share/nginx/html/mindmap:ro
+
+  tools:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    # Files written to the repo (package-lock.json, node_modules/) belong to the host user.
+    user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
+    working_dir: /app
+    environment:
+      HOME: /tmp
+      npm_config_cache: /app/.npm-cache
+      npm_config_update_notifier: 'false'
+      NO_COLOR: '1'
+      BASE_URL: http://localhost/mindmap/
+    volumes:
+      - ..:/app
+    # Shares web's network namespace: the site is http://localhost/mindmap/, a secure context
+    # (clipboard, Cache API), as GitHub Pages' HTTPS is. Chromium would also force HTTPS for a
+    # bare `http://web` and fail.
+    network_mode: service:web
+    depends_on:
+      - web
