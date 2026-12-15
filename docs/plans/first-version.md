@@ -203,8 +203,9 @@ protection).
   work locally at `/` and break deployed. The dev server serves under `/mindmap/` so E2E catches it.
 - **Clipboard in E2E**: `navigator.clipboard` needs a secure context, and `http://web` inside the
   compose network is not one. The share fallback (a read-only field with the link, selected) covers
-  it in the product; the E2E browser is launched treating `http://web` as secure to also test the
-  clipboard path.
+  it in the product. For the tests, `tools` shares `web`'s network namespace and reaches the site at
+  `http://localhost/mindmap/`, which is a secure context. (Found in T001: Chromium ignores
+  `--unsafely-treat-insecure-origin-as-secure` and forces HTTPS for the bare host `web`.)
 - **Query string vs fragment**: the user first asked for the query string; it would put results in
   GitHub's server logs, so the fragment was proposed and accepted.
 - **Reference test (user-supplied PDF, xpersonalitytest)**: 28 short IPIP statements on a 1–5 scale,

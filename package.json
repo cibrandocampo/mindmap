@@ -1,0 +1,26 @@
+{
+  "name": "mindmap",
+  "private": true,
+  "type": "module",
+  "description": "DISC personality test that runs entirely in the browser. Development tooling only: nothing here is served.",
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "vitest": "5.1.2"
+  }
+}

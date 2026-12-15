@@ -1,5 +1,6 @@
 # ── Node tooling (dev only) ──────────────────────
 node_modules/
+.npm-cache/
 coverage/
 test-results/
 playwright-report/
