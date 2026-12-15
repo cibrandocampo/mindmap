@@ -74,6 +74,51 @@ function bars(dict, percentages) {
   return ul;
 }
 
+const MINUS = String.fromCharCode(0x2212);
+
+/** A signed sum as shown in the explanation: +115, −5 or 0. */
+function signed(value) {
+  if (value === 0) return '0';
+  return value > 0 ? `+${value}` : `${MINUS}${-value}`;
+}
+
+/**
+ * "How is this worked out?": the percentages measure each style on its own, the chart combines
+ * them, so the highest percentage need not be the result's colour. Shows the rule and the reader's
+ * own sums on each axis, the same integers scoring.resultFromPercentages decides on.
+ */
+function howComputed(dict, percentages, label) {
+  const { result: texts } = dict.ui;
+  const { axes } = texts;
+  const named = Object.fromEntries(
+    STYLES.map((style) => [style, `${dict.styles[style].colour} ${percentages[style]}`]),
+  );
+  const { D, I, S, C } = percentages;
+  const line = (key, value, positive, negative) =>
+    el(
+      'li',
+      t(dict, key, {
+        ...named,
+        value: signed(value),
+        side: value === 0 ? texts.onAxis : value > 0 ? positive : negative,
+      }),
+    );
+  const details = el('details', undefined, 'how');
+  const sums = el('ul', undefined, 'how-sums');
+  sums.append(
+    line('ui.result.howPace', D + I - S - C, axes.extraversion, axes.introversion),
+    line('ui.result.howFocus', D + C - I - S, axes.task, axes.people),
+  );
+  details.append(
+    el('summary', texts.howComputed),
+    el('p', texts.howIntro),
+    el('p', texts.howCentre),
+    sums,
+    el('p', t(dict, 'ui.result.howResult', { result: label }), 'how-result'),
+  );
+  return details;
+}
+
 /** What the result means, by kind: the description, then the good day and the bad day. */
 function explanation(dict, result) {
   if (result.kind === 'balanced') return [];
@@ -226,6 +271,7 @@ export function renderResult(
     renderChart({ dict, percentages, result, label }),
     el('h2', texts.scoresHeading),
     bars(dict, percentages),
+    howComputed(dict, percentages, label),
     ...explanation(dict, result),
   );
   if (!shared) section.append(talk);

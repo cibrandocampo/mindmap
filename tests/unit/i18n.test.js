@@ -84,6 +84,10 @@ describe('the language files', () => {
     expect(t(dict, 'ui.result.chartDesc', vars)).not.toMatch(/[{}]/);
     expect(t(dict, 'ui.styleLabel', { colour: 'C', name: 'N' })).not.toMatch(/[{}]/);
     expect(t(dict, 'ui.result.withColour', { label: 'L' })).not.toMatch(/[{}]/);
+    const sums = { D: 'd', I: 'i', S: 's', C: 'c', value: '+1', side: 'x' };
+    expect(t(dict, 'ui.result.howPace', sums)).not.toMatch(/[{}]/);
+    expect(t(dict, 'ui.result.howFocus', sums)).not.toMatch(/[{}]/);
+    expect(t(dict, 'ui.result.howResult', { result: 'r' })).not.toMatch(/[{}]/);
   });
 });
 

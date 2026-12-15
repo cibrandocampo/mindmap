@@ -50,7 +50,7 @@ test('Take it again forgets the result and starts over', async ({ page }) => {
 });
 
 test('a shared link shows the result as shared, on the side its numbers give', async ({ page }) => {
-  await page.goto('./#r=90-60-10-20'); // x = 90+60−10−20 > 0 (active), y = 90+20−60−10 > 0 (task): D
+  await page.goto('./#r=90-60-10-20'); // x = 90+60−10−20 > 0 (extraversion), y = 90+20−60−10 > 0 (task): D
   await expect(page.getByText(texts.sharedBanner)).toBeVisible();
   await expect(heading(page)).toHaveText(styleLabel(en, 'D'));
   const point = page.locator('.chart .point');

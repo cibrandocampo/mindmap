@@ -311,3 +311,48 @@ describe('communication', () => {
     expect(root.querySelector('.pair summary').textContent).toBe(withLabel('D', gl));
   });
 });
+
+describe('how it is worked out', () => {
+  const how = (percentages, dict = en) => render(percentages, {}, dict).root.querySelector('.how');
+  const sums = (details) => [...details.querySelectorAll('li')].map((li) => li.textContent);
+
+  it('is a closed disclosure right after the bars', () => {
+    const { root } = render(STYLE);
+    const details = root.querySelector('.how');
+    expect(details.previousElementSibling.classList.contains('bars')).toBe(true);
+    expect(details.open).toBe(false);
+    expect(details.querySelector('summary').textContent).toBe(en.ui.result.howComputed);
+    expect([...details.querySelectorAll('p')].slice(0, 2).map((p) => p.textContent)).toEqual([
+      en.ui.result.howIntro,
+      en.ui.result.howCentre,
+    ]);
+  });
+
+  it('shows why the highest percentage need not be the colour, with the reader’s numbers', () => {
+    const details = how({ D: 60, I: 65, S: 0, C: 10 });
+    expect(sums(details)).toEqual([
+      'Across: (Red 60 + Yellow 65) − (Green 0 + Blue 10) = +115 → Extraversion',
+      'Up: (Red 60 + Blue 10) − (Yellow 65 + Green 0) = +5 → Task-focused',
+    ]);
+    expect(details.querySelector('.how-result').textContent).toBe('Result: Red · Dominance');
+  });
+
+  it('writes a negative sum with a minus sign and a zero as on the axis', () => {
+    const details = how({ D: 20, I: 30, S: 50, C: 60 }); // between C and S
+    expect(sums(details)).toEqual([
+      'Across: (Red 20 + Yellow 30) − (Green 50 + Blue 60) = −60 → Introversion',
+      'Up: (Red 20 + Blue 60) − (Yellow 30 + Green 50) = 0 → on the axis',
+    ]);
+    expect(details.querySelector('.how-result').textContent).toBe(
+      `Result: Between ${label('C')} and ${label('S')}`,
+    );
+  });
+
+  it('speaks the reader’s language', () => {
+    const details = how({ D: 10, I: 80, S: 60, C: 30 }, gl);
+    expect(sums(details)).toEqual([
+      'Horizontal: (Vermello 10 + Amarelo 80) − (Verde 60 + Azul 30) = 0 → sobre o eixe',
+      'Vertical: (Vermello 10 + Azul 30) − (Amarelo 80 + Verde 60) = −100 → Orientación ás persoas',
+    ]);
+  });
+});

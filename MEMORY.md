@@ -20,7 +20,7 @@ are local (git-ignored), so a fresh clone does not have them.
 - **Nothing stored, nothing sent** (2026-12): no storage APIs, no third-party origins, no analytics.
   **Why**: a product requirement from the start; reloading forgets everything.
 - **Result geometry** (2026-12): the result is decided on integer percentages, not floats:
-  `x = D+I−S−C` (active +), `y = D+C−I−S` (task +), −200…200; balanced when x² + y² < 30² (radius 0.15, exclusive);
+  `x = D+I−S−C` (extraversion +), `y = D+C−I−S` (task +), −200…200; balanced when x² + y² < 30² (radius 0.15, exclusive);
   exactly on an axis → "between" the two neighbouring styles. **Why**: with floats, 60-50-30-20 gives
   x = 2.8e-17 instead of 0 and an "on the axis" result would land in a quadrant at random.
 - **Chart quarter turn** (2026-12, T010): C D on top, S I below (the first version had D I on top).

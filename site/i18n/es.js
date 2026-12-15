@@ -36,8 +36,8 @@ export default {
       axes: {
         task: 'Orientación a la tarea',
         people: 'Orientación a las personas',
-        active: 'Ritmo activo',
-        measured: 'Ritmo pausado',
+        extraversion: 'Extroversión',
+        introversion: 'Introversión',
       },
       goodDay: 'En un día bueno',
       badDay: 'En un día malo',
@@ -51,6 +51,15 @@ export default {
       pairClash: 'Dónde chocáis',
       pairComplement: 'Qué os aportáis',
       fourColours: 'Los cuatro colores',
+      howComputed: '¿Cómo se calcula?',
+      howIntro:
+        'Cada porcentaje mide, por separado, cuánto te identificas con las afirmaciones de ese estilo. El gráfico no te sitúa por el más alto: combina los cuatro. En horizontal compara rojo + amarillo (extroversión) con verde + azul (introversión); en vertical, rojo + azul (tarea) con amarillo + verde (personas).',
+      howCentre:
+        'Si el punto cae dentro del círculo central, el perfil es equilibrado; si cae justo sobre un eje, queda entre dos estilos.',
+      howPace: 'Horizontal: ({D} + {I}) − ({S} + {C}) = {value} → {side}',
+      howFocus: 'Vertical: ({D} + {C}) − ({I} + {S}) = {value} → {side}',
+      howResult: 'Resultado: {result}',
+      onAxis: 'sobre el eje',
     },
   },
   scale: [

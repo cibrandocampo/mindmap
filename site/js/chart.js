@@ -107,9 +107,9 @@ export function renderChart({ dict, percentages, result, label }) {
   figure.className = 'chart';
   figure.append(
     paragraph(axes.task, 'axis axis-top'),
-    paragraph(axes.measured, 'axis axis-left'),
+    paragraph(axes.introversion, 'axis axis-left'),
     image,
-    paragraph(axes.active, 'axis axis-right'),
+    paragraph(axes.extraversion, 'axis axis-right'),
     paragraph(axes.people, 'axis axis-bottom'),
   );
   return figure;

@@ -9,11 +9,11 @@ describe('toSvgPoint', () => {
     expect(toSvgPoint({ x: 0, y: 0 })).toEqual({ cx: size / 2, cy: size / 2 });
   });
 
-  it('puts (−1, 1) — task, active — at the top-left corner of the plot', () => {
+  it('puts (−1, 1) — task, introversion — at the top-left corner of the plot', () => {
     expect(toSvgPoint({ x: -1, y: 1 })).toEqual({ cx: padding, cy: padding });
   });
 
-  it('puts (1, −1) — people, measured — at the bottom-right corner of the plot', () => {
+  it('puts (1, −1) — people, extraversion — at the bottom-right corner of the plot', () => {
     expect(toSvgPoint({ x: 1, y: -1 })).toEqual({ cx: size - padding, cy: size - padding });
   });
 

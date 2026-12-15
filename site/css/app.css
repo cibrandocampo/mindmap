@@ -332,7 +332,6 @@ h1[tabindex='-1']:focus {
   align-items: center;
   justify-items: center;
   gap: var(--space-1);
-  max-inline-size: 30rem;
   margin: var(--space-4) 0 0;
 }
 
@@ -473,6 +472,27 @@ h1[tabindex='-1']:focus {
 
 .four-styles p + p {
   margin-block-start: var(--space-2);
+}
+
+/* "How is this worked out?" under the bars. */
+.how summary {
+  min-block-size: var(--target);
+  padding-block: var(--space-2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.how p,
+.how ul {
+  margin-block-start: var(--space-2);
+}
+
+.how-sums {
+  font-variant-numeric: tabular-nums;
+}
+
+.how-result {
+  font-weight: 700;
 }
 
 /* Communication: "Your colour" as four chips (native radios), then the pair blocks. */

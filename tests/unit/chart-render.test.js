@@ -59,14 +59,14 @@ describe('renderChart', () => {
     expect(+zone.getAttribute('r')).toBeCloseTo(edge.cx - centre.cx, 9);
   });
 
-  it('labels the four ends of the axes: task on top, measured left, active right, people below', () => {
+  it('labels the four ends of the axes: task on top, introversion left, extraversion right, people below', () => {
     const { figure } = render();
     const { axes } = en.ui.result;
     const label = (side) => figure.querySelector(`.axis-${side}`).textContent;
     expect(['top', 'left', 'right', 'bottom'].map(label)).toEqual([
       axes.task,
-      axes.measured,
-      axes.active,
+      axes.introversion,
+      axes.extraversion,
       axes.people,
     ]);
   });

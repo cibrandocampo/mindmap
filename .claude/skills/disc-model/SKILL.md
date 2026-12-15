@@ -16,12 +16,12 @@ https://ipip.ori.org/newPermission.htm). Translations into Galician and Spanish 
 translations listed on the IPIP site are not used. Never copy items or texts from a commercial test,
 or a third party's selection or translation, and never use the "DiSC" spelling or brand names.
 
-| Style | Gl / Es / En | Pace | Focus |
+| Style | Gl / Es / En | Energy | Focus |
 |---|---|---|---|
-| **D** | Dominancia / Dominancia / Dominance | active, fast, assertive | task |
-| **I** | Influencia / Influencia / Influence | active, fast, outgoing | people |
-| **S** | Estabilidade / Estabilidad / Steadiness | measured, calm, reserved | people |
-| **C** | Conciencia / Conciencia / Conscientiousness | measured, careful, reserved | task |
+| **D** | Dominancia / Dominancia / Dominance | extraversion: fast, assertive | task |
+| **I** | Influencia / Influencia / Influence | extraversion: fast, outgoing | people |
+| **S** | Estabilidade / Estabilidad / Steadiness | introversion: calm, reserved | people |
+| **C** | Conciencia / Conciencia / Conscientiousness | introversion: careful, reserved | task |
 
 ## The chart
 
@@ -29,14 +29,14 @@ or a third party's selection or translation, and never use the "DiSC" spelling o
                  task-focused (+y)
                         │
          C              │              D
-  measured ─────────────┼───────────── active
+  introversion ─────────┼───────── extraversion
   (−x)                  │                 (+x)
          S              │              I
                         │
                 people-focused (−y)
 ```
 
-- **X**: measured pace (−) ↔ active pace (+). **Y**: people-focused (−) ↔ task-focused (+).
+- **X**: introversion (−) ↔ extraversion (+) (named "pace" until 2026-12). **Y**: people-focused (−) ↔ task-focused (+).
 - The point's quadrant is the dominant style; its distance from the centre is how marked it is. A
   point near the centre is a balanced profile, and the result says so instead of forcing a label.
 - Mapping: `x = (D + I − S − C) / 2` and `y = (D + C − I − S) / 2` with each style in 0…1, both

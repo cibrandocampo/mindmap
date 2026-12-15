@@ -35,7 +35,7 @@ const QUADRANTS = { '1,1': 'D', '1,-1': 'I', '-1,-1': 'S', '-1,1': 'C' };
 
 /**
  * Result for integer percentages. The kind is decided on integers — xn = D + I − S − C (positive
- * towards an active pace) and yn = D + C − I − S (positive towards task) — because the same test on
+ * towards extraversion) and yn = D + C − I − S (positive towards task) — because the same test on
  * floats is not exact (60-50-30-20 would give y = 2.8e-17 instead of 0). Returns the chart position.
  */
 export function resultFromPercentages(p) {

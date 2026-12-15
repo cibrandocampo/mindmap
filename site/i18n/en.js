@@ -36,8 +36,8 @@ export default {
       axes: {
         task: 'Task-focused',
         people: 'People-focused',
-        active: 'Active pace',
-        measured: 'Measured pace',
+        extraversion: 'Extraversion',
+        introversion: 'Introversion',
       },
       goodDay: 'On a good day',
       badDay: 'On a bad day',
@@ -52,6 +52,15 @@ export default {
       pairClash: 'Where you clash',
       pairComplement: 'What you bring each other',
       fourColours: 'The four colours',
+      howComputed: 'How is this worked out?',
+      howIntro:
+        'Each percentage measures, on its own, how much you agree with that style’s statements. The chart does not place you by the highest one: it combines all four. Across, it weighs red + yellow (extraversion) against green + blue (introversion); up, red + blue (task) against yellow + green (people).',
+      howCentre:
+        'A point inside the circle in the centre is a balanced profile; one exactly on an axis lies between two styles.',
+      howPace: 'Across: ({D} + {I}) − ({S} + {C}) = {value} → {side}',
+      howFocus: 'Up: ({D} + {C}) − ({I} + {S}) = {value} → {side}',
+      howResult: 'Result: {result}',
+      onAxis: 'on the axis',
     },
   },
   scale: ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree'],
