@@ -26,9 +26,13 @@ describe('renderChart', () => {
     );
   });
 
-  it('places the point at the geometry of the result', () => {
-    const { image, result } = render();
-    const point = image.querySelector('.point');
+  it('places the point at the geometry of the result, on a hidden layer above the labels', () => {
+    const { figure, image, result } = render();
+    expect(image.querySelector('.point')).toBeNull();
+    const layer = figure.lastElementChild;
+    expect(layer.getAttribute('aria-hidden')).toBe('true');
+    expect(layer.getAttribute('viewBox')).toBe(image.getAttribute('viewBox'));
+    const point = layer.querySelector('.point');
     const { cx, cy } = toSvgPoint(result.position);
     expect([+point.getAttribute('cx'), +point.getAttribute('cy')]).toEqual([cx, cy]);
   });

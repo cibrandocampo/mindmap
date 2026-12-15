@@ -236,3 +236,17 @@ privacy and CSP rules, and the language detection.
   DISC name and keeping colour paired with text (never colour alone) limits confusion.
 - **Contrast**: the selector chips must reach 3:1 against the page in light and dark, and the
   selected state must not rely on colour alone (a check mark or bold text plus a border).
+
+## After review (2026-12-16)
+
+Changed on the maintainer's review in the browser, on `feat/how-computed`:
+
+- "Your colour" gave way to **"How to communicate with…"**: on your own result you pick the other
+  person's colour (it starts on yours) and see that one pair, spoken from your own colour
+  (`defaultColour`). The selector was unclear, and the four open blocks made the page long.
+- The **shared view drops the communication section**: it cannot know the reader's colour, and
+  leading with it made a shared link look different from the result its sender saw.
+- The **chart's frame spans the column** like the bars; the axis labels sit inside the plot's edges
+  and the point is drawn on a layer above them.
+- The **welcome mark** is the result chart in small, its point walking through the four quadrants for
+  under five seconds before it rests in the centre (still under reduced motion).

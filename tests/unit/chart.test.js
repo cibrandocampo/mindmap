@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { CHART, quadrantMark, toSvgPoint } from '../../site/js/chart.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CHART, toSvgPoint, walkStops, welcomeMark } from '../../site/js/chart.js';
 
 const { size, padding } = CHART;
 
@@ -22,35 +22,70 @@ describe('toSvgPoint', () => {
   });
 });
 
-describe('quadrantMark', () => {
-  it('is a decorative SVG with the four styles in D, I, S, C order', () => {
-    const mark = quadrantMark();
+describe('walkStops', () => {
+  it('starts and ends at the centre and stops once in each quadrant, inside the plot', () => {
+    const stops = walkStops();
+    expect(stops).toHaveLength(6);
+    expect(stops[0]).toEqual({ x: 0, y: 0 });
+    expect(stops.at(-1)).toEqual({ x: 0, y: 0 });
+    const quadrants = stops.slice(1, -1).map(({ x, y }) => `${Math.sign(x)},${Math.sign(y)}`);
+    expect(new Set(quadrants)).toEqual(new Set(['1,1', '1,-1', '-1,-1', '-1,1']));
+    for (const { x, y } of stops) expect(Math.max(Math.abs(x), Math.abs(y))).toBeLessThan(1);
+  });
+
+  it('visits the quadrants in an order that depends on the random source', () => {
+    const order = (random) =>
+      walkStops(random)
+        .slice(1, -1)
+        .map(({ x, y }) => `${Math.sign(x)},${Math.sign(y)}`)
+        .join(' ');
+    expect(order(() => 0)).not.toBe(order(() => 0.99));
+  });
+});
+
+describe('welcomeMark', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete SVGElement.prototype.animate; // jsdom has no Web Animations
+  });
+
+  const stubMotion = (noPreference) =>
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: query === '(prefers-reduced-motion: no-preference)' && noPreference,
+    }));
+
+  it('is a decorative copy of the plot, its point in the centre', () => {
+    stubMotion(false);
+    const mark = welcomeMark();
     expect(mark.namespaceURI).toBe('http://www.w3.org/2000/svg');
     expect(mark.getAttribute('aria-hidden')).toBe('true');
-    expect([...mark.querySelectorAll('text')].map((t) => t.textContent)).toEqual([
+    expect([...mark.querySelectorAll('.quadrant-letter')].map((t) => t.textContent)).toEqual([
       'D',
       'I',
       'S',
       'C',
     ]);
-    expect([...mark.querySelectorAll('path')].map((p) => p.getAttribute('class'))).toEqual([
-      'quadrant fill-D',
-      'quadrant fill-I',
-      'quadrant fill-S',
-      'quadrant fill-C',
-    ]);
+    const point = mark.querySelector('.point');
+    expect([+point.getAttribute('cx'), +point.getAttribute('cy')]).toEqual([size / 2, size / 2]);
   });
 
-  it.each([
-    ['D', 'top-right'],
-    ['I', 'bottom-right'],
-    ['S', 'bottom-left'],
-    ['C', 'top-left'],
-  ])('puts %s %s, as on the result chart', (style, corner) => {
-    const letter = [...quadrantMark().querySelectorAll('text')].find(
-      (l) => l.textContent === style,
-    );
-    const [x, y] = ['x', 'y'].map((a) => +letter.getAttribute(a));
-    expect(`${y < 100 ? 'top' : 'bottom'}-${x < 100 ? 'left' : 'right'}`).toBe(corner);
+  it('walks the point for under five seconds, back to the centre, when motion is welcome', () => {
+    stubMotion(true);
+    const animate = vi.fn();
+    SVGElement.prototype.animate = animate;
+    welcomeMark();
+    expect(animate).toHaveBeenCalledTimes(1);
+    const [keyframes, options] = animate.mock.calls[0];
+    expect(keyframes[0]).toEqual({ transform: 'translate(0px, 0px)' });
+    expect(keyframes.at(-1)).toEqual({ transform: 'translate(0px, 0px)' });
+    expect(options.delay + options.duration).toBeLessThan(5000);
+  });
+
+  it('stays still when the reader prefers reduced motion', () => {
+    stubMotion(false);
+    const animate = vi.fn();
+    SVGElement.prototype.animate = animate;
+    welcomeMark();
+    expect(animate).not.toHaveBeenCalled();
   });
 });

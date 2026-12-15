@@ -1,10 +1,11 @@
 // Result screen: the result in words, the chart, the four percentages, the good and the bad day, how
 // to communicate with each colour, the four colours, the notice and the actions. `shared` is a result
-// opened from someone else's link: it leads with how to communicate with that person.
+// opened from someone else's link: the same result without the communication part, which speaks from
+// the reader's own colour.
 import { renderChart, svg } from '../chart.js';
 import { t } from '../i18n.js';
 import { STYLES } from '../questions.js';
-import { resultFromPercentages } from '../scoring.js';
+import { defaultColour, resultFromPercentages } from '../scoring.js';
 
 const NBSP = String.fromCharCode(0xa0);
 
@@ -22,12 +23,6 @@ export function resultTitle(dict, result) {
     return t(dict, 'results.between', { a, b });
   }
   return styleLabel(dict, result.style);
-}
-
-/** The styles a result is made of: one, two, or all four when balanced. */
-function stylesOf(result) {
-  if (result.kind === 'balanced') return STYLES;
-  return result.kind === 'between' ? result.styles : [result.style];
 }
 
 function el(name, text, className) {
@@ -173,14 +168,12 @@ function fourColours(dict) {
   return details;
 }
 
-/** What `you` should know to communicate with `other`, as a disclosure titled "With Red · …". */
-function pairBlock(dict, you, other, open) {
+/** What `you` should know to communicate with `other`: four parts, each under its own heading. */
+function pairBlock(dict, you, other) {
   const { result: texts } = dict.ui;
   const pair = dict.pairs[you][other];
-  const details = el('details', undefined, 'pair');
-  details.open = open;
-  details.append(
-    el('summary', t(dict, 'ui.result.withColour', { label: styleLabel(dict, other) })),
+  const block = el('div', undefined, 'pair stack');
+  block.append(
     el('h3', texts.pairCommunicate),
     list(pair.communicate),
     el('h3', texts.pairBadDay),
@@ -190,23 +183,23 @@ function pairBlock(dict, you, other, open) {
     el('h3', texts.pairComplement),
     el('p', pair.complement),
   );
-  return details;
+  return block;
 }
 
 /**
- * "Your colour" (four native radios: choosing only reveals content, so arrow keys moving the choice
- * is expected) and the pair blocks for it. Changing the colour replaces only the blocks, so focus
- * stays on the radio.
+ * "How to communicate with…": four native radios for the other person's colour (choosing only
+ * reveals content, so arrow keys moving the choice is expected), then what to know for that pair,
+ * seen from your own colour. Changing the colour replaces only the pair, so focus stays on the radio.
  */
-function communication(dict, { result, shared, colour, onColour, onRestart }) {
-  const { result: texts } = dict.ui;
+function communication(dict, { result, percentages, colour, onColour }) {
+  const you = defaultColour(result, percentages);
   const section = el('section', undefined, 'communication stack');
-  const heading = el('h2', shared ? texts.communicateShared : texts.communicateHeading);
+  const heading = el('h2', dict.ui.result.communicateHeading);
   heading.id = 'communication-heading';
   section.setAttribute('aria-labelledby', heading.id);
 
   const fieldset = el('fieldset', undefined, 'colours');
-  fieldset.append(el('legend', texts.yourColour));
+  fieldset.setAttribute('aria-labelledby', heading.id);
   for (const style of STYLES) {
     const input = el('input');
     input.type = 'radio';
@@ -215,7 +208,7 @@ function communication(dict, { result, shared, colour, onColour, onRestart }) {
     input.checked = style === colour;
     input.addEventListener('change', () => {
       onColour(style);
-      showBlocks(style);
+      pair.replaceChildren(pairBlock(dict, you, style));
     });
     const swatch = el('span', undefined, `swatch swatch-${style}`);
     swatch.setAttribute('aria-hidden', 'true');
@@ -224,24 +217,10 @@ function communication(dict, { result, shared, colour, onColour, onRestart }) {
     fieldset.append(chip);
   }
 
-  const blocks = el('div', undefined, 'pairs');
-  function showBlocks(you) {
-    if (!you) {
-      blocks.replaceChildren(
-        el('p', texts.pickColour),
-        button(texts.takeTest, 'button', onRestart),
-      );
-      return;
-    }
-    // Own result: how you communicate with each colour, the first open. Shared: with that person.
-    const others = shared ? stylesOf(result) : STYLES;
-    blocks.replaceChildren(
-      ...others.map((other, index) => pairBlock(dict, you, other, shared || index === 0)),
-    );
-  }
-  showBlocks(colour);
+  const pair = el('div', undefined, 'pairs');
+  pair.append(pairBlock(dict, you, colour));
 
-  section.append(heading, fieldset, blocks);
+  section.append(heading, fieldset, pair);
   return section;
 }
 
@@ -253,7 +232,6 @@ export function renderResult(
   const { result: texts } = dict.ui;
   const result = resultFromPercentages(percentages);
   const label = resultTitle(dict, result);
-  const talk = communication(dict, { result, shared, colour, onColour, onRestart });
 
   const section = el('section', undefined, 'result stack');
 
@@ -266,7 +244,6 @@ export function renderResult(
   const title = el('h1', label);
   title.tabIndex = -1;
   section.append(title, ...lead(dict, result));
-  if (shared) section.append(talk);
   section.append(
     renderChart({ dict, percentages, result, label }),
     el('h2', texts.scoresHeading),
@@ -274,7 +251,7 @@ export function renderResult(
     howComputed(dict, percentages, label),
     ...explanation(dict, result),
   );
-  if (!shared) section.append(talk);
+  if (!shared) section.append(communication(dict, { result, percentages, colour, onColour }));
 
   // Share: the live region exists from the start, so its later text is announced.
   const status = el('p', '', 'share-status');

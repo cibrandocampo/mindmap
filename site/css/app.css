@@ -137,24 +137,20 @@ h1[tabindex='-1']:focus {
 
 /* ── Quadrant mark ────────────────────────────── */
 
-.mark {
+.chart-plot.mark {
   display: block;
-  inline-size: clamp(8rem, 6rem + 8vw, 12rem);
+  inline-size: clamp(11rem, 8rem + 10vw, 15rem);
   block-size: auto;
 }
 
-.mark .quadrant {
-  stroke: var(--c-bg);
-  stroke-width: 6;
+/* The mark is the one bold element: stronger colours and larger letters than the result chart. */
+.chart-plot.mark .quadrant {
+  fill-opacity: 0.7;
 }
 
-.mark text {
+.chart-plot.mark .quadrant-letter {
   fill: var(--c-on-style);
-  font-family: var(--font);
-  font-size: 30px;
-  font-weight: 760;
-  text-anchor: middle;
-  dominant-baseline: central;
+  font-size: 40px;
 }
 
 .fill-D {
@@ -321,81 +317,96 @@ h1[tabindex='-1']:focus {
   border-radius: var(--radius);
 }
 
-/* Chart: axis labels around the square image. */
+/* Chart: the plot spans the column, like the bars; the axis labels sit inside its edges and the
+   point is drawn on a layer above them. All three share one grid cell. */
 .chart {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    '. top .'
-    'left image right'
-    '. bottom .';
-  align-items: center;
-  justify-items: center;
-  gap: var(--space-1);
   margin: var(--space-4) 0 0;
 }
 
-.chart svg {
-  grid-area: image;
+.chart > * {
+  grid-area: 1 / 1;
+}
+
+.chart-plot {
   inline-size: 100%;
   block-size: auto;
+  overflow: visible; /* a point on the plot's edge */
 }
 
 .axis {
-  color: var(--c-muted);
+  z-index: 1;
+  margin: 0;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius);
+  background: var(--c-bg);
+  color: var(--c-ink);
   font-size: var(--text-small);
   line-height: 1.2;
   text-align: center;
 }
 
 .axis-top {
-  grid-area: top;
+  align-self: start;
+  justify-self: center;
+  margin-top: var(--space-2);
 }
 
 .axis-bottom {
-  grid-area: bottom;
+  align-self: end;
+  justify-self: center;
+  margin-bottom: var(--space-2);
 }
 
 .axis-left,
 .axis-right {
+  align-self: center;
+  padding: var(--space-2) 0.125rem;
   writing-mode: vertical-rl;
 }
 
 .axis-left {
-  grid-area: left;
+  justify-self: start;
+  margin-left: var(--space-2);
   rotate: 180deg;
 }
 
 .axis-right {
-  grid-area: right;
+  justify-self: end;
+  margin-right: var(--space-2);
 }
 
-.chart .quadrant {
+.chart > svg[aria-hidden] {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.chart-plot .quadrant {
   fill-opacity: 0.35;
 }
 
-.chart .quadrant-letter {
+.chart-plot .quadrant-letter {
   fill: var(--c-ink);
   font-family: var(--font);
   font-size: 28px;
   font-weight: 760;
 }
 
-.chart .frame,
-.chart .axis-line {
+.chart-plot .frame,
+.chart-plot .axis-line {
   fill: none;
   stroke: var(--c-muted);
   stroke-width: 1.5;
 }
 
-.chart .balanced-zone {
+.chart-plot .balanced-zone {
   fill: none;
   stroke: var(--c-ink);
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
 }
 
-.chart .point {
+.chart-plot .point {
   fill: var(--c-ink);
   stroke: var(--c-bg);
   stroke-width: 3;
@@ -497,8 +508,8 @@ h1[tabindex='-1']:focus {
 
 /* Communication: "Your colour" as four chips (native radios), then the pair blocks. */
 .colours {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-2);
   margin-inline: 0;
   padding: 0;
