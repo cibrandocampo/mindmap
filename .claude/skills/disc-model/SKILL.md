@@ -71,7 +71,7 @@ Pure functions in `site/js/scoring.js`:
 - `styleScores(answers)`: each answer gives 1…5 to its style (reversed: `6 − answer`); a style's score
   is the mean of its 8 items normalised to 0…1 (`(mean − 1) / 4`). A missing or invalid answer throws.
 - `toPercentages(scores)`: integers 0–100. **Percentages are the source of truth** for the result:
-  a fresh result and a shared link (which carries only percentages) go through the same function.
+  a fresh result and its link (which carries only percentages) go through the same function.
 - `resultFromPercentages(p)` → `{ kind, position }`, deciding on integers `xn = D + I − S − C` and
   `yn = D + C − I − S` (floats would miss an exact 0: 60-50-30-20 gives 2.8e-17):
   - `balanced` when `√(x² + y²) < BALANCED_RADIUS` (0.15, exclusive);

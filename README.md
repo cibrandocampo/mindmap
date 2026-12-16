@@ -16,8 +16,8 @@ day, and how to talk to each of the four colours.
 - **Private by design**: no backend, no cookies, no storage, no analytics, no third-party requests.
   Your answers never leave the page, and reloading forgets them.
 - **Shareable**: the result link carries only the four percentages (`#r=75-63-38-38`), in the part of
-  the address that is never sent to a server. Whoever opens it sees the same result in their own
-  language, and can take the test to find their own colour.
+  the address that is never sent to a server. Opening it shows that result, exactly as on finishing
+  the test, in the reader's own language. Share copies it to the clipboard.
 
 ## How the result is computed
 

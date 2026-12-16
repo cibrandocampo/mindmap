@@ -54,11 +54,9 @@ test('after Take it again, the next result starts on its own style, not the pick
   await expect(firstTip(page)).toHaveText(en.pairs.S.S.communicate[0]);
 });
 
-test('shared link: no communication section, the same order as your own result', async ({
-  page,
-}) => {
+test('a result link: the section speaks from that result, as your own', async ({ page }) => {
   await page.goto('./#r=90-60-10-20');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(styleLabel(en, 'D'));
-  await expect(page.locator('.communication')).toHaveCount(0);
-  await expect(page.getByRole('radio')).toHaveCount(0);
+  await expect(radio(page, en, 'D')).toBeChecked();
+  await radio(page, en, 'S').check();
+  await expect(firstTip(page)).toHaveText(en.pairs.D.S.communicate[0]);
 });

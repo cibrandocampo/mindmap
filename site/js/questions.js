@@ -3,7 +3,7 @@
 // a different permutation of the styles each, never two consecutive items of the same style, and
 // the reversed items spread out (never two in a row).
 
-/** Canonical style order; also the order of the four numbers in a shared link. */
+/** Canonical style order; also the order of the four numbers in a result link. */
 export const STYLES = Object.freeze(['D', 'I', 'S', 'C']);
 
 const ORDER = 'DISC' + 'SDCI' + 'CSID' + 'ICDS' + 'DSCI' + 'CIDS' + 'DCSI' + 'SICD';

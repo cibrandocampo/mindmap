@@ -58,9 +58,8 @@ for (const [locale, lang, dict] of [
         await answerRange(page, dict, () => 4, { from: 1 });
         await openAll(page);
         await expectAccessible(page);
-        // A shared result in a quadrant: the banner with Take the test, and a style's own texts.
+        // A result opened from its link, in a quadrant: a style's own texts.
         await page.goto('./#r=90-60-10-20');
-        await expect(page.getByText(dict.ui.result.sharedBanner)).toBeVisible();
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(styleLabel(dict, 'D'));
         await openAll(page);
         await expectAccessible(page);

@@ -1,7 +1,6 @@
 // Result screen: the result in words, the chart, the four percentages, the good and the bad day, how
-// to communicate with each colour, the four colours, the notice and the actions. `shared` is a result
-// opened from someone else's link: the same result without the communication part, which speaks from
-// the reader's own colour.
+// to communicate with each colour, the four colours, the notice and the actions. The same screen for
+// a result just finished and one opened from its link: whoever opens the link is that person.
 import { renderChart, svg } from '../chart.js';
 import { t } from '../i18n.js';
 import { STYLES } from '../questions.js';
@@ -224,23 +223,12 @@ function communication(dict, { result, percentages, colour, onColour }) {
   return section;
 }
 
-export function renderResult(
-  root,
-  dict,
-  { percentages, shared, url, colour, onColour, onShare, onRestart },
-) {
+export function renderResult(root, dict, { percentages, colour, onColour, onShare, onRestart }) {
   const { result: texts } = dict.ui;
   const result = resultFromPercentages(percentages);
   const label = resultTitle(dict, result);
 
   const section = el('section', undefined, 'result stack');
-
-  if (shared) {
-    const banner = el('div', undefined, 'shared-banner');
-    banner.append(el('p', texts.sharedBanner), button(texts.takeTest, 'button', onRestart));
-    section.append(banner);
-  }
-
   const title = el('h1', label);
   title.tabIndex = -1;
   section.append(title, ...lead(dict, result));
@@ -251,37 +239,23 @@ export function renderResult(
     howComputed(dict, percentages, label),
     ...explanation(dict, result),
   );
-  if (!shared) section.append(communication(dict, { result, percentages, colour, onColour }));
+  section.append(communication(dict, { result, percentages, colour, onColour }));
 
-  // Share: the live region exists from the start, so its later text is announced.
+  // Share copies the address, which is the result. The live region exists from the start, so its
+  // later text is announced.
   const status = el('p', '', 'share-status');
   status.setAttribute('role', 'status');
-  const manual = el('div', undefined, 'share-manual');
   const actions = el('div', undefined, 'actions');
-  actions.append(button(texts.share, shared ? 'button secondary' : 'button', share));
-  if (!shared) actions.append(button(texts.takeAgain, 'button secondary', onRestart));
-  section.append(actions, status, manual, fourColours(dict), el('p', dict.notice, 'notice'));
+  actions.append(
+    button(texts.share, 'button', share),
+    button(texts.takeAgain, 'button secondary', onRestart),
+  );
+  section.append(actions, status, fourColours(dict), el('p', dict.notice, 'notice'));
 
   async function share() {
-    const outcome = await onShare();
-    if (outcome === 'copied') {
-      // A repeated message gets a no-break space so screen readers announce it again.
-      status.textContent = status.textContent === texts.copied ? texts.copied + NBSP : texts.copied;
-    } else if (outcome === 'manual') {
-      showManualCopy();
-    }
-  }
-
-  function showManualCopy() {
-    const field = el('input');
-    field.id = 'share-link';
-    field.readOnly = true;
-    field.value = url;
-    const fieldLabel = el('label', texts.copyLabel);
-    fieldLabel.htmlFor = field.id;
-    manual.replaceChildren(fieldLabel, field);
-    field.focus();
-    field.select();
+    const message = (await onShare()) ? texts.copied : texts.copyFailed;
+    // A repeated message gets a no-break space so screen readers announce it again.
+    status.textContent = status.textContent === message ? message + NBSP : message;
   }
 
   root.replaceChildren(section);

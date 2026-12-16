@@ -1,6 +1,6 @@
 // Answers → per-style scores → percentages → chart position → result. Pure functions, no DOM.
 //
-// Percentages are the source of truth for the result: a fresh result and a shared link (which
+// Percentages are the source of truth for the result: a fresh result and its link (which
 // carries only percentages) go through the same resultFromPercentages, so they always read alike.
 import { QUESTIONS, STYLES } from './questions.js';
 

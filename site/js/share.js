@@ -20,25 +20,12 @@ export function parseFragment(hash) {
   return Object.fromEntries(STYLES.map((s, i) => [s, +match[i + 1]]));
 }
 
-/**
- * Shares `url`: the native share sheet when there is one, else the clipboard. Resolves to what
- * happened: 'shared', 'cancelled' (the person closed the sheet), 'copied', or 'manual' when neither
- * worked and the link has to be copied by hand. Only the title and the URL leave the page, and only
- * to the place the person picks.
- */
-export async function shareLink(url, title, nav = navigator) {
-  if (nav.share) {
-    try {
-      await nav.share({ title, url });
-      return 'shared';
-    } catch (error) {
-      if (error.name === 'AbortError') return 'cancelled';
-    }
-  }
+/** Copies `url` to the clipboard. Resolves to whether it worked; the URL goes nowhere else. */
+export async function copyLink(url, nav = navigator) {
   try {
     await nav.clipboard.writeText(url);
-    return 'copied';
+    return true;
   } catch {
-    return 'manual';
+    return false;
   }
 }

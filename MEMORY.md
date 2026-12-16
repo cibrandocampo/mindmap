@@ -31,17 +31,19 @@ are local (git-ignored), so a fresh clone does not have them.
   people already use for DISC. Strengths/watch-outs gave way to good day / bad day.
 - **Pairs from your side** (2026-12): `pairs[you][other]`, 16 including same colour, not symmetric.
   The other person never gets a gendered word in gl/es ("esa persona", verbs).
-- **How to communicate with…** (2026-12-16, replaced "Your colour"): own result only; you speak from
+- **How to communicate with…** (2026-12-16, replaced "Your colour"): you speak from
   your style (between: higher %, reading order on a tie; balanced: highest %, D I S C order) and pick
   the *other* colour, starting on yours; one pair shown. **Why**: the maintainer found "Your colour"
-  unclear; a shared link cannot know the reader's colour, so the section is left out there (which
-  also makes the shared view match your own). `state.colour` in memory only, kept across a language switch.
+  unclear. `state.colour` in memory only, kept across a language switch.
 - **Welcome walk** (2026-12-16): the mark's point walks for 4.4 s + 0.4 s delay, then rests in the
   centre. **Why**: WCAG 2.2.2 needs a pause control for motion over five seconds.
-- **Share link** (2026-12): `#r=D-I-S-C`, the four integer percentages only, one canonical spelling
+- **Result link** (2026-12): `#r=D-I-S-C`, the four integer percentages only, one canonical spelling
   (no leading zeros, nothing extra). A fragment, not a query string: browsers never send it to the
-  server, so sharing keeps "nothing sent". Opened links show the result as shared, in the reader's
-  language.
+  server, so sharing keeps "nothing sent".
+- **One result URL** (2026-12-16): opening `#r=…` shows the result exactly as on finishing: whoever
+  opens it is that person (no "shared with you" mode). Share only copies the address; on failure it
+  says to copy it from the browser bar. **Why**: the maintainer found the shared mode overbuilt; it
+  made a reloaded result look different and spoke about someone else as "you" (issue #3).
 - **Answers as buttons, not radios** (2026-12): a `role="group"` of five `aria-pressed` buttons.
   **Why**: choosing advances to the next statement; on a radio group, arrow keys change the selection
   and would advance on every press. "How to communicate with…" *is* native radios: choosing only reveals content.
@@ -84,8 +86,8 @@ are local (git-ignored), so a fresh clone does not have them.
 - **First version** (2026-12): plan `docs/plans/first-version.md` implemented on
   `feat/first-version` (welcome, 32 statements, result with chart and sharing, three languages, CI
   and the Pages workflow). Pending with the maintainer: wording review in gl/es/en, a look on a real
-  phone (share sheet), enabling Pages ("GitHub Actions" source) and branch protection.
+  phone, enabling Pages ("GitHub Actions" source) and branch protection.
 - **Communication result** (2026-12): plan `docs/plans/communication-result.md` on
   `feat/communication-result` (quarter turn, colours, good/bad day, 16 pairs, Your colour; merged as PR #4). Follow-up on `feat/how-computed` (PR #5): How is this
   worked out, axis renamed, chart frame as wide as the bars, How to communicate with…, welcome walk. Pending:
-  wording review of the new texts in gl/es/en; issue #3 (shared view speaks as if it were yours).
+  wording review of the new texts in gl/es/en.

@@ -21,15 +21,13 @@ export default {
       back: 'Back',
     },
     result: {
-      sharedBanner: 'This is a result someone shared with you.',
       yourStyle: 'Your style',
       scoresHeading: 'Your scores',
       share: 'Share',
-      shareTitle: 'My DISC result on Mindmap',
       copied: 'Link copied',
-      copyLabel: 'Copy this link to share your result',
+      copyFailed:
+        'Couldn’t copy it. Copy the address from the browser bar: it works just the same.',
       takeAgain: 'Take it again',
-      takeTest: 'Take the test',
       chartTitle: 'Your position on the DISC chart',
       chartDesc:
         'Dominance {D}%, Influence {I}%, Steadiness {S}%, Conscientiousness {C}%. Result: {result}.',
