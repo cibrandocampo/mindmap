@@ -103,5 +103,49 @@ for (const viewport of [
       await openAll(page);
       await expectNoHorizontalScroll(page);
     });
+
+    for (const colorScheme of ['light', 'dark']) {
+      test(`welcome, question and result are accessible (${colorScheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await page.goto('./');
+        await expectAccessible(page);
+        await page.getByRole('button', { name: gl.ui.welcome.start }).click();
+        await answerRange(page, gl, spread, { to: 1 });
+        await expectAccessible(page);
+        await page.goto('./#r=90-60-10-20');
+        await openAll(page);
+        await expectAccessible(page);
+      });
+    }
   });
 }
+
+test.describe('the language toggles', () => {
+  test.use({ locale: 'gl-ES' });
+  const toggles = (page) =>
+    page.getByRole('group', { name: gl.ui.languageLabel }).getByRole('button');
+
+  test('show codes below 30rem, and keep the full name after the code', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 800 });
+    await page.goto('./');
+    await expect(page.locator('.language-code')).toHaveText(['GL', 'ES', 'EN']);
+    // Only the code takes room; the name is hidden from sight, not from assistive tech.
+    const widths = await page
+      .locator('.language-name')
+      .evaluateAll((names) => names.map((n) => n.getBoundingClientRect().width));
+    expect(widths).toEqual([1, 1, 1]);
+    for (const [i, name] of ['GL Galego', 'ES Español', 'EN English'].entries()) {
+      await expect(toggles(page).nth(i)).toHaveAccessibleName(name);
+    }
+  });
+
+  test('show the full names from 30rem up', async ({ page }) => {
+    await page.setViewportSize({ width: 480, height: 800 });
+    await page.goto('./');
+    await expect(toggles(page)).toHaveText(['Galego', 'Español', 'English'], {
+      useInnerText: true,
+    });
+    await expect(page.locator('.language-code').first()).toBeHidden();
+    await expect(toggles(page).first()).toHaveAccessibleName('Galego');
+  });
+});

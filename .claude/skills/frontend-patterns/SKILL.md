@@ -104,8 +104,9 @@ gradients, shadows or eyebrow labels.
 - **Type**: Atkinson Hyperlegible Next (variable, OFL), self-hosted in `site/fonts/` with `OFL.txt`,
   copied from the `@fontsource-variable/atkinson-hyperlegible-next` dev dependency by `npm run fonts`
   (re-run after updating it). One family; hierarchy by size and weight (760 for titles).
-- **Layout**: one left-aligned column, `--measure` wide, centred; header with the logo and the
-  language toggles (wraps at 320 px).
+- **Layout**: one left-aligned column, `--measure` wide, centred; header on one line, the logo and the
+  language toggles, which show codes (GL ES EN) below 30rem; each keeps its full name, after the code,
+  for assistive tech.
 - **Shared classes** (`site/css/app.css`): `.stack` (vertical rhythm), `.button` (ink fill) and
   `.button.secondary` (outline), `.language` toggles, `.mark`, `.fill-D/I/S/C`, `.visually-hidden`.
 - **Colour is never alone**: style colours always come with the letter or the name.

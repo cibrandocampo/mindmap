@@ -136,6 +136,36 @@ h1[tabindex='-1']:focus {
   cursor: pointer;
 }
 
+/* Codes on a narrow screen, so that the header fits on one line; names from 30rem up. */
+.language-code {
+  display: none;
+}
+
+@media (width < 30rem) {
+  .site-header {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+
+  .language {
+    min-inline-size: var(--target);
+    padding-inline: var(--space-1);
+  }
+
+  .language-code {
+    display: inline;
+  }
+
+  .language-name {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    white-space: nowrap;
+  }
+}
+
 .language[aria-pressed='true'] {
   border-color: var(--c-line);
   color: var(--c-ink);
