@@ -6,7 +6,6 @@ import { renderResult, resultTitle, styleLabel } from '../../site/js/screens/res
 
 const STYLE = { D: 90, I: 60, S: 10, C: 20 }; // Dominance
 const BALANCED = { D: 50, I: 50, S: 50, C: 50 };
-const BETWEEN = { D: 60, I: 50, S: 30, C: 20 }; // on the horizontal axis: D and I
 const STYLES = ['D', 'I', 'S', 'C'];
 const label = (style, dict = en) => styleLabel(dict, style);
 
@@ -33,11 +32,6 @@ afterEach(() => document.body.replaceChildren());
 describe('resultTitle', () => {
   it('names a single style by colour and name', () => {
     expect(resultTitle(en, { kind: 'style', style: 'S' })).toBe('Green · Steadiness');
-  });
-
-  it('names the two styles of a result between quadrants', () => {
-    const title = resultTitle(gl, { kind: 'between', styles: ['D', 'I'] });
-    expect(title).toBe('Entre Vermello · Dominancia e Amarelo · Influencia');
   });
 
   it('uses the balanced title', () => {
@@ -78,39 +72,105 @@ describe('renderResult', () => {
     expect(root.querySelectorAll('.result > ul:not(.bars)')).toHaveLength(0);
   });
 
-  it('for a result between two styles: both labels, taglines, descriptions and days', () => {
-    const { root, texts } = render(BETWEEN);
-    const { D, I } = en.styles;
-    const { result: ui } = en.ui;
-    expect(root.querySelector('h1').textContent).toBe(`Between ${label('D')} and ${label('I')}`);
-    expect(texts('.result > .lead')).toEqual([D.tagline, I.tagline]);
-    expect(texts('.result > h2, .communication > h2')).toEqual([
-      ui.scoresHeading,
-      label('D'),
-      label('I'),
-      ui.goodDay,
-      ui.badDay,
-      ui.communicateHeading,
-    ]);
-    expect(texts('.result > h3')).toEqual([label('D'), label('I'), label('D'), label('I')]);
-    expect(texts('.result > p')).toEqual(expect.arrayContaining([D.description, I.description]));
-    const lists = [...root.querySelectorAll('.result > ul:not(.bars)')];
-    expect(lists.map((ul) => [...ul.children].map((li) => li.textContent))).toEqual([
-      D.goodDay,
-      I.goodDay,
-      D.badDay,
-      I.badDay,
-    ]);
-  });
-
   it('shows the four percentages as text', () => {
     const { texts } = render(STYLE);
     expect(texts('.bars li')).toEqual([
-      'Red · Dominance90%',
-      'Yellow · Influence60%',
-      'Green · Steadiness10%',
-      'Blue · Conscientiousness20%',
+      'Dominance90%',
+      'Influence60%',
+      'Conscientiousness20%',
+      'Steadiness10%',
     ]);
+  });
+
+  describe('the split bar', () => {
+    const bar = (percentages) => render(percentages).root.querySelector('.split-bar');
+    const parts = (svg) =>
+      [...svg.querySelectorAll('.part')].map((p) => [
+        p.getAttribute('class'),
+        Math.round(parseFloat(p.getAttribute('x'))),
+        Math.round(parseFloat(p.getAttribute('width'))),
+      ]);
+    const labels = (svg) =>
+      [...svg.querySelectorAll('text')].map((l) => [l.textContent, l.getAttribute('class')]);
+
+    it('gives each colour its share, one after another, and is decoration', () => {
+      const svg = bar({ D: 40, I: 28, S: 12, C: 20 });
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+      expect(parts(svg)).toEqual([
+        ['part fill-D', 0, 40],
+        ['part fill-I', 40, 28],
+        ['part fill-C', 68, 20],
+        ['part fill-S', 88, 12],
+      ]);
+    });
+
+    it('goes from the highest share to the lowest, in D I S C order on a tie', () => {
+      const classes = (p) => parts(bar(p)).map(([name]) => name.at(-1));
+      expect(classes({ D: 56, I: 12, S: 20, C: 12 })).toEqual(['D', 'S', 'I', 'C']);
+      expect(classes({ D: 12, I: 20, S: 28, C: 40 })).toEqual(['C', 'S', 'I', 'D']);
+    });
+
+    it('lists the styles below in the same order', () => {
+      const { texts } = render({ D: 12, I: 20, S: 28, C: 40 });
+      expect(texts('.bar-value')).toEqual(['40%', '28%', '20%', '12%']);
+    });
+
+    it('comes before the chart, and the list after it', () => {
+      const { root } = render(STYLE);
+      const order = [...root.querySelectorAll('.split-bar, figure.chart, .bars')];
+      expect(order.map((n) => n.getAttribute('class'))).toEqual(['split-bar', 'chart', 'bars']);
+    });
+
+    it('writes the percentage in the middle of each part', () => {
+      const svg = bar({ D: 40, I: 28, S: 12, C: 20 });
+      expect(labels(svg).map(([text]) => text)).toEqual(['40%', '28%', '20%', '12%']);
+      expect([...svg.querySelectorAll('text')].map((l) => l.getAttribute('x'))).toEqual([
+        '20%',
+        '54%',
+        '78%',
+        '94%',
+      ]);
+    });
+
+    it('marks the percentage of a small part, hidden on narrow screens', () => {
+      expect(labels(bar({ D: 80, I: 8, S: 12, C: 0 }))).toEqual([
+        ['80%', 'part-label'],
+        ['12%', 'part-label'],
+        ['8%', 'part-label tight'],
+      ]);
+    });
+
+    it('leaves out the percentage of a part too small for it on any screen', () => {
+      expect(labels(bar({ D: 96, I: 4, S: 0, C: 0 }))).toEqual([['96%', 'part-label']]);
+    });
+
+    it('separates neighbouring colours only, not the ends of the bar', () => {
+      const gaps = [...bar({ D: 0, I: 28, S: 0, C: 72 }).querySelectorAll('.gap')];
+      expect(gaps.map((g) => Math.round(parseFloat(g.getAttribute('x1'))))).toEqual([72]);
+    });
+
+    it('leaves out a style at 0 %, which stays in the list', () => {
+      const { root, texts } = render({ D: 100, I: 0, S: 0, C: 0 });
+      expect(parts(root.querySelector('.split-bar'))).toEqual([['part fill-D', 0, 100]]);
+      expect(texts('.bar-value')).toEqual(['100%', '0%', '0%', '0%']);
+    });
+
+    it('is filled by an old link, with the percentages the link carries', () => {
+      const svg = bar({ D: 90, I: 60, S: 30, C: 20 }); // adds up to 200
+      expect(parts(svg)).toEqual([
+        ['part fill-D', 0, 45],
+        ['part fill-I', 45, 30],
+        ['part fill-S', 75, 15],
+        ['part fill-C', 90, 10],
+      ]);
+      expect(labels(svg).map(([text]) => text)).toEqual(['90%', '60%', '30%', '20%']);
+    });
+
+    it('is an empty track when every percentage is 0', () => {
+      const svg = bar({ D: 0, I: 0, S: 0, C: 0 });
+      expect(parts(svg)).toEqual([]);
+      expect(svg.querySelector('.track')).not.toBeNull();
+    });
   });
 
   it('includes the chart', () => {
@@ -197,9 +257,9 @@ describe('communication', () => {
     expect(root.querySelector('.pair li').textContent).toBe(en.pairs.D.I.communicate[0]);
   });
 
-  it('speaks from your colour: the higher of the two between styles', () => {
-    const { root } = render(BETWEEN, { colour: 'S' }); // D 60 > I 50
-    expect(root.querySelector('.pair li').textContent).toBe(en.pairs.D.S.communicate[0]);
+  it('speaks from your highest colour when balanced', () => {
+    const { root } = render({ D: 50, I: 50, S: 50, C: 55 }, { colour: 'S' });
+    expect(root.querySelector('.pair li').textContent).toBe(en.pairs.C.S.communicate[0]);
   });
 
   it('the pair holds its four parts, each under its heading', () => {
@@ -275,14 +335,12 @@ describe('how it is worked out', () => {
   });
 
   it('writes a negative sum with a minus sign and a zero as on the axis', () => {
-    const details = how({ D: 20, I: 30, S: 50, C: 60 }); // between C and S
+    const details = how({ D: 20, I: 30, S: 50, C: 60 });
     expect(sums(details)).toEqual([
       'Across: (Red 20 + Yellow 30) − (Green 50 + Blue 60) = −60\u00a0→ Introversion',
       'Up: (Red 20 + Blue 60) − (Yellow 30 + Green 50) = 0\u00a0→ on the axis',
     ]);
-    expect(details.querySelector('.how-result').textContent).toBe(
-      `Result: Between ${label('C')} and ${label('S')}`,
-    );
+    expect(details.querySelector('.how-result').textContent).toBe(`Result: ${label('C')}`);
   });
 
   it('speaks the reader’s language', () => {

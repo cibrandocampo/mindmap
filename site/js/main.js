@@ -6,10 +6,10 @@ import { createQuiz } from './quiz.js';
 import { renderQuestion } from './screens/question.js';
 import { renderResult } from './screens/result.js';
 import { renderWelcome } from './screens/welcome.js';
-import { defaultColour, resultFromPercentages, styleScores, toPercentages } from './scoring.js';
+import { defaultColour, percentagesOf, resultFromPercentages } from './scoring.js';
 import { copyLink, encodeFragment, parseFragment } from './share.js';
 
-const ADVANCE_DELAY = 300; // ms between choosing an answer and the next statement
+const ADVANCE_DELAY = 300; // ms between choosing an answer and the next situation
 const app = document.getElementById('app');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -42,6 +42,11 @@ function updateLeaveGuard() {
   else removeEventListener('beforeunload', confirmLeave);
 }
 
+/** Leaving for another screen of the page, which `beforeunload` does not see: asks the same. */
+function mayLeaveTest() {
+  return !(state.quiz?.answered > 0) || confirm(state.dict.ui.leaveTest);
+}
+
 function showWelcome({ focus }) {
   show(() => renderWelcome(app, state.dict, { onStart: startQuiz }), { focus });
 }
@@ -56,7 +61,7 @@ function showQuestion() {
   show(
     () =>
       renderQuestion(app, state.dict, {
-        id: quiz.question.id,
+        question: quiz.question,
         index: quiz.index,
         total: quiz.total,
         value: quiz.answers[quiz.question.id],
@@ -68,8 +73,8 @@ function showQuestion() {
   );
 }
 
-function onAnswer(value) {
-  const done = state.quiz.answer(value);
+function onAnswer(style) {
+  const done = state.quiz.answer(style);
   if (done) finish();
   else showQuestion();
   updateLeaveGuard();
@@ -81,7 +86,7 @@ function onBack() {
 }
 
 function finish() {
-  const percentages = toPercentages(styleScores(state.quiz.answers));
+  const percentages = percentagesOf(state.quiz.answers);
   history.replaceState(null, '', `#${encodeFragment(percentages)}`);
   showResult(percentages, { focus: true });
 }
@@ -118,10 +123,27 @@ function restart() {
   showWelcome({ focus: true });
 }
 
-/** A valid #r=… shows that result as your own; anything else in the fragment is dropped. */
+/**
+ * The logo: the welcome screen without a reload, which would forget the language. From a result, Back
+ * returns to it; a half-answered test asks first. Opening it in a new tab stays the browser's business.
+ */
+function goHome(event) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  if (!mayLeaveTest()) return;
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+  state.quiz = null;
+  updateLeaveGuard();
+  showWelcome({ focus: true });
+}
+
+/**
+ * A valid #r=… shows that result as your own, asking first if a test is half answered (Back can
+ * lead here); anything else in the fragment is dropped.
+ */
 function route({ focus }) {
   const percentages = parseFragment(location.hash);
-  if (percentages) {
+  if (percentages && mayLeaveTest()) {
     showResult(percentages, { focus });
     return;
   }
@@ -141,5 +163,6 @@ const picker = createLanguagePicker(document.getElementById('language'), {
 state.dict = setLanguage(state.lang);
 picker.update(state.dict, state.lang);
 route({ focus: false });
+document.getElementById('home').addEventListener('click', goHome);
 addEventListener('hashchange', () => route({ focus: true }));
 app.dataset.ready = 'true';

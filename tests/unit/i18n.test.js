@@ -34,12 +34,26 @@ describe('the language files', () => {
     expect(bad).toEqual([]);
   });
 
-  it.each(LANGS)('%s has a statement for every question id and nothing else', (lang) => {
-    expect(Object.keys(DICTS[lang].questions)).toEqual(QUESTIONS.map((q) => q.id));
+  it.each(LANGS)('%s has a situation and one answer per style for every question id', (lang) => {
+    const { questions } = DICTS[lang];
+    expect(Object.keys(questions)).toEqual(QUESTIONS.map((q) => q.id));
+    for (const q of Object.values(questions)) {
+      expect(Object.keys(q)).toEqual(['situation', ...STYLES]);
+      expect(q.situation).toMatch(/\?$/);
+    }
   });
 
-  it.each(LANGS)('%s has five scale labels', (lang) => {
-    expect(DICTS[lang].scale).toHaveLength(5);
+  const answersIn = (lang) =>
+    Object.values(DICTS[lang].questions).flatMap((q) => STYLES.map((s) => q[s]));
+
+  it.each(LANGS)('%s never repeats an answer', (lang) => {
+    const answers = answersIn(lang);
+    expect(new Set(answers).size).toBe(answers.length);
+  });
+
+  it.each(LANGS)('%s never ends an answer with a period', (lang) => {
+    const answers = answersIn(lang);
+    expect(answers.filter((a) => a.endsWith('.'))).toEqual([]);
   });
 
   it.each(LANGS)('%s describes every style: colour, name, texts, a good and a bad day', (lang) => {
@@ -78,8 +92,7 @@ describe('the language files', () => {
 
   it.each(LANGS)('%s fills every placeholder the screens use', (lang) => {
     const dict = DICTS[lang];
-    expect(t(dict, 'ui.question.progressLabel', { n: 1, total: 32 })).not.toMatch(/[{}]/);
-    expect(t(dict, 'results.between', { a: 'A', b: 'B' })).not.toMatch(/[{}]/);
+    expect(t(dict, 'ui.question.progressLabel', { n: 1, total: 25 })).not.toMatch(/[{}]/);
     const vars = { D: 1, I: 2, S: 3, C: 4, result: 'R' };
     expect(t(dict, 'ui.result.chartDesc', vars)).not.toMatch(/[{}]/);
     expect(t(dict, 'ui.styleLabel', { colour: 'C', name: 'N' })).not.toMatch(/[{}]/);

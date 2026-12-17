@@ -2,37 +2,28 @@ import { describe, expect, it } from 'vitest';
 import { QUESTIONS, STYLES } from '../../site/js/questions.js';
 
 describe('the question bank', () => {
-  it('has 32 items with ids q01 to q32 in order', () => {
+  it('has 25 situations with ids q01 to q25 in order', () => {
     expect(QUESTIONS.map((q) => q.id)).toEqual(
-      Array.from({ length: 32 }, (_, i) => `q${String(i + 1).padStart(2, '0')}`),
+      Array.from({ length: 25 }, (_, i) => `q${String(i + 1).padStart(2, '0')}`),
     );
   });
 
-  it('has 8 items per style', () => {
+  it('shows one answer per style in every situation', () => {
+    for (const { order } of QUESTIONS) expect([...order].sort()).toEqual([...STYLES].sort());
+  });
+
+  it('shows each style 6 or 7 times in each position, so the position gives nothing away', () => {
     for (const style of STYLES) {
-      expect(QUESTIONS.filter((q) => q.style === style)).toHaveLength(8);
+      for (const position of [0, 1, 2, 3]) {
+        const times = QUESTIONS.filter((q) => q.order[position] === style).length;
+        expect([6, 7]).toContain(times);
+      }
     }
   });
 
-  it('has exactly 2 reversed items per style', () => {
-    for (const style of STYLES) {
-      expect(QUESTIONS.filter((q) => q.style === style && q.reversed)).toHaveLength(2);
-    }
-  });
-
-  it('never puts two items of the same style in a row', () => {
-    const repeats = QUESTIONS.slice(1).filter((q, i) => q.style === QUESTIONS[i].style);
-    expect(repeats).toEqual([]);
-  });
-
-  it('never puts two reversed items in a row', () => {
-    const repeats = QUESTIONS.slice(1).filter((q, i) => q.reversed && QUESTIONS[i].reversed);
-    expect(repeats).toEqual([]);
-  });
-
-  it('is frozen, items included', () => {
+  it('is frozen, situations and orders included', () => {
     expect(Object.isFrozen(QUESTIONS)).toBe(true);
-    expect(QUESTIONS.every(Object.isFrozen)).toBe(true);
+    expect(QUESTIONS.every((q) => Object.isFrozen(q) && Object.isFrozen(q.order))).toBe(true);
     expect(Object.isFrozen(STYLES)).toBe(true);
   });
 });

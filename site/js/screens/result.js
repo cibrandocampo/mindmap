@@ -14,13 +14,9 @@ export function styleLabel(dict, style) {
   return t(dict, 'ui.styleLabel', { colour, name });
 }
 
-/** The result in words: a style label, "Between A and B" or the balanced title. */
+/** The result in words: a style label or the balanced title. */
 export function resultTitle(dict, result) {
   if (result.kind === 'balanced') return dict.results.balanced.title;
-  if (result.kind === 'between') {
-    const [a, b] = result.styles.map((style) => styleLabel(dict, style));
-    return t(dict, 'results.between', { a, b });
-  }
   return styleLabel(dict, result.style);
 }
 
@@ -37,6 +33,13 @@ function list(items) {
   return ul;
 }
 
+/** A style's colour dot, always beside its name. */
+function swatch(style) {
+  const dot = el('span', undefined, `swatch swatch-${style}`);
+  dot.setAttribute('aria-hidden', 'true');
+  return dot;
+}
+
 function button(text, className, onClick) {
   const node = el('button', text, className);
   node.type = 'button';
@@ -44,24 +47,54 @@ function button(text, className, onClick) {
   return node;
 }
 
-/** The four percentages as text, each with a bar drawn to scale (the bar is decoration). */
-function bars(dict, percentages) {
-  const ul = el('ul', undefined, 'bars');
-  for (const style of STYLES) {
-    const item = el('li');
-    const bar = svg('svg', {
-      viewBox: '0 0 100 4',
-      preserveAspectRatio: 'none',
-      'aria-hidden': 'true',
-    });
+// Shares (%) from which a part has room for its percentage: on a wide screen, and on any screen.
+const LABEL_WIDE = 8;
+const LABEL_ALWAYS = 12;
+
+/** The styles from the highest percentage to the lowest, in D I S C order on a tie. */
+function byScore(percentages) {
+  return [...STYLES].sort((a, b) => percentages[b] - percentages[a]);
+}
+
+/**
+ * The scores at a glance: one bar split into the four colours, highest first, each part with its
+ * percentage if it fits. Decoration: the list under the chart carries the information. Parts are drawn in proportion to
+ * the sum, which is 100 except in a link from the first version of the test.
+ */
+function splitBar(percentages) {
+  const total = STYLES.reduce((sum, style) => sum + percentages[style], 0);
+  const bar = svg('svg', { class: 'split-bar', 'aria-hidden': 'true' });
+  bar.append(svg('rect', { width: '100%', height: '100%', class: 'track' }));
+  let x = 0;
+  for (const style of byScore(percentages).filter((s) => percentages[s] > 0)) {
+    const share = (percentages[style] / total) * 100;
     bar.append(
-      svg('rect', { width: 100, height: 4, class: 'track' }),
-      svg('rect', { width: percentages[style], height: 4, class: `fill-${style}` }),
+      svg('rect', { x: `${x}%`, width: `${share}%`, height: '100%', class: `part fill-${style}` }),
     );
+    if (x > 0) bar.append(svg('line', { x1: `${x}%`, x2: `${x}%`, y2: '100%', class: 'gap' }));
+    if (share >= LABEL_WIDE) {
+      const label = svg('text', {
+        x: `${x + share / 2}%`,
+        y: '50%',
+        class: share >= LABEL_ALWAYS ? 'part-label' : 'part-label tight',
+      });
+      label.textContent = `${percentages[style]}%`;
+      bar.append(label);
+    }
+    x += share;
+  }
+  return bar;
+}
+
+/** Each style's dot, name and percentage, in the bar's order. */
+function scoreList(dict, percentages) {
+  const ul = el('ul', undefined, 'bars');
+  for (const style of byScore(percentages)) {
+    const item = el('li');
     item.append(
-      el('span', styleLabel(dict, style), 'bar-name'),
+      swatch(style),
+      el('span', dict.styles[style].name),
       el('span', `${percentages[style]}%`, 'bar-value'),
-      bar,
     );
     ul.append(item);
   }
@@ -77,7 +110,7 @@ function signed(value) {
 }
 
 /**
- * "How is this worked out?": the percentages measure each style on its own, the chart combines
+ * "How is this worked out?": the percentages are each style's share, the chart combines
  * them, so the highest percentage need not be the result's colour. Shows the rule and the reader's
  * own sums on each axis, the same integers scoring.resultFromPercentages decides on.
  */
@@ -117,40 +150,22 @@ function howComputed(dict, percentages, label) {
 function explanation(dict, result) {
   if (result.kind === 'balanced') return [];
   const { result: texts } = dict.ui;
-  if (result.kind === 'style') {
-    const style = dict.styles[result.style];
-    return [
-      el('h2', texts.yourStyle),
-      el('p', style.description),
-      el('h2', texts.goodDay),
-      list(style.goodDay),
-      el('h2', texts.badDay),
-      list(style.badDay),
-    ];
-  }
-  // Between two styles: both descriptions, then each day with one list per style.
-  const day = (key) =>
-    result.styles.flatMap((style) => [
-      el('h3', styleLabel(dict, style)),
-      list(dict.styles[style][key]),
-    ]);
+  const style = dict.styles[result.style];
   return [
-    ...result.styles.flatMap((style) => [
-      el('h2', styleLabel(dict, style)),
-      el('p', dict.styles[style].description),
-    ]),
+    el('h2', texts.yourStyle),
+    el('p', style.description),
     el('h2', texts.goodDay),
-    ...day('goodDay'),
+    list(style.goodDay),
     el('h2', texts.badDay),
-    ...day('badDay'),
+    list(style.badDay),
   ];
 }
 
-/** The lead under the heading: the tagline(s), or the balanced text. */
+/** The lead under the heading: the tagline, or the balanced text. */
 function lead(dict, result) {
-  if (result.kind === 'balanced') return [el('p', dict.results.balanced.text, 'lead')];
-  const styles = result.kind === 'between' ? result.styles : [result.style];
-  return styles.map((style) => el('p', dict.styles[style].tagline, 'lead'));
+  const text =
+    result.kind === 'balanced' ? dict.results.balanced.text : dict.styles[result.style].tagline;
+  return el('p', text, 'lead');
 }
 
 function fourColours(dict) {
@@ -209,10 +224,8 @@ function communication(dict, { result, percentages, colour, onColour }) {
       onColour(style);
       pair.replaceChildren(pairBlock(dict, you, style));
     });
-    const swatch = el('span', undefined, `swatch swatch-${style}`);
-    swatch.setAttribute('aria-hidden', 'true');
     const chip = el('label', undefined, 'colour');
-    chip.append(input, swatch, el('span', styleLabel(dict, style)));
+    chip.append(input, swatch(style), el('span', styleLabel(dict, style)));
     fieldset.append(chip);
   }
 
@@ -231,11 +244,12 @@ export function renderResult(root, dict, { percentages, colour, onColour, onShar
   const section = el('section', undefined, 'result stack');
   const title = el('h1', label);
   title.tabIndex = -1;
-  section.append(title, ...lead(dict, result));
+  section.append(title, lead(dict, result));
   section.append(
+    splitBar(percentages),
     renderChart({ dict, percentages, result, label }),
     el('h2', texts.scoresHeading),
-    bars(dict, percentages),
+    scoreList(dict, percentages),
     howComputed(dict, percentages, label),
     ...explanation(dict, result),
   );

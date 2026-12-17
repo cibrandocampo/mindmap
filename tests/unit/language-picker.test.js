@@ -16,11 +16,17 @@ describe('createLanguagePicker', () => {
   it('offers the three languages, each named and tagged in its own language', () => {
     const { picker, buttons } = setup();
     picker.update(en, 'en');
-    expect(buttons().map((b) => [b.textContent, b.lang])).toEqual([
+    expect(buttons().map((b) => [b.lastChild.textContent, b.lang])).toEqual([
       ['Galego', 'gl'],
       ['Español', 'es'],
       ['English', 'en'],
     ]);
+  });
+
+  it('shows each code first, for narrow screens, so the name starts with what is shown', () => {
+    const { picker, buttons } = setup();
+    picker.update(en, 'en');
+    expect(buttons().map((b) => b.textContent)).toEqual(['GLGalego', 'ESEspañol', 'ENEnglish']);
   });
 
   it('marks only the current language as pressed', () => {
