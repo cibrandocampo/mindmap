@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import en from '../../site/i18n/en.js';
 import gl from '../../site/i18n/gl.js';
-import { answerAll, answerRange, favour, styleLabel } from './helpers/answers.js';
+import { QUESTIONS } from '../../site/js/questions.js';
+import { answerAll, answerButton, answerRange, favour, styleLabel } from './helpers/answers.js';
 
-// Favouring D: D statements 5 (its 2 reversed count 1), the rest 1 (their 2 reversed count 5):
-// D = (6·5 + 2·1)/8 = 4 → 75 %; I, S, C = (6·1 + 2·5)/8 = 2 → 25 %, so #r=75-25-25-25.
+const [q01, q02, q03] = QUESTIONS;
 
 test.use({ locale: 'en-GB', reducedMotion: 'reduce' });
 
@@ -13,48 +13,42 @@ test('a full run by keyboard ends on the result with the percentages in the addr
 }) => {
   await page.goto('./');
   await answerAll(page, en, favour('D'));
-  await expect(page).toHaveURL(/#r=75-25-25-25$/);
+  await expect(page).toHaveURL(/#r=100-0-0-0$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(styleLabel(en, 'D'));
 });
 
 test('a full run by clicking gives the same result', async ({ page }) => {
   await page.goto('./');
   await answerAll(page, en, favour('D'), { by: 'click' });
-  await expect(page).toHaveURL(/#r=75-25-25-25$/);
+  await expect(page).toHaveURL(/#r=100-0-0-0$/);
 });
 
 test('Back keeps every answer, and a changed answer changes the result', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: en.ui.welcome.start }).click();
-  await expect(page.getByRole('button', { name: en.ui.question.back })).toBeDisabled();
-  await answerRange(page, en, favour('D'), { to: 3 }); // q01 D 5, q02 I 1, q03 S 1
-  const back = page.getByRole('button', { name: en.ui.question.back });
+  await expect(page.getByRole('button', { name: en.ui.question.back, exact: true })).toBeDisabled();
+  await answerRange(page, en, favour('D'), { to: 3 });
+  const back = page.getByRole('button', { name: en.ui.question.back, exact: true });
   await back.click();
   await back.click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.questions.q02);
-  await expect(page.getByRole('button', { name: `1 ${en.scale[0]}` })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await page.keyboard.press('5'); // q02 (I) now 5: I = (5·1 + 5 + 2·5)/8 = 2.5 → 37.5 → 38 %
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.questions.q03);
-  await expect(page.getByRole('button', { name: `1 ${en.scale[0]}` })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.questions.q02.situation);
+  await expect(answerButton(page, en, q02, 'D')).toHaveAttribute('aria-pressed', 'true');
+  await answerButton(page, en, q02, 'I').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.questions.q03.situation);
+  await expect(answerButton(page, en, q03, 'D')).toHaveAttribute('aria-pressed', 'true');
   await answerRange(page, en, favour('D'), { from: 2 });
-  await expect(page).toHaveURL(/#r=75-38-25-25$/);
+  await expect(page).toHaveURL(/#r=96-4-0-0$/);
 });
 
-test('switching language mid-test keeps the statement and the answers', async ({ page }) => {
+test('switching language mid-test keeps the situation and the answers', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: en.ui.welcome.start }).click();
   await answerRange(page, en, favour('D'), { to: 9 });
   await page.getByRole('button', { name: 'Galego' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(gl.questions.q10);
-  await expect(page.getByRole('progressbar', { name: 'Afirmación 10 de 32' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(gl.questions.q10.situation);
+  await expect(page.getByRole('progressbar', { name: 'Situación 10 de 25' })).toBeVisible();
   await answerRange(page, gl, favour('D'), { from: 9 });
-  await expect(page).toHaveURL(/#r=75-25-25-25$/);
+  await expect(page).toHaveURL(/#r=100-0-0-0$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(styleLabel(gl, 'D'));
 });
 
@@ -63,27 +57,24 @@ test.describe('advance timing', () => {
     ['no-preference', 300],
     ['reduce', 0],
   ]) {
-    test(`with ${reducedMotion} motion the next statement comes after ${waitsFor} ms`, async ({
+    test(`with ${reducedMotion} motion the next situation comes after ${waitsFor} ms`, async ({
       page,
     }) => {
       await page.emulateMedia({ reducedMotion });
       await page.clock.install();
       await page.goto('./');
       await page.getByRole('button', { name: en.ui.welcome.start }).click();
-      await page.getByRole('button', { name: `4 ${en.scale[3]}` }).click();
+      await answerButton(page, en, q01, 'S').click();
       const heading = page.getByRole('heading', { level: 1 });
       if (waitsFor > 0) {
-        await expect(heading).toHaveText(en.questions.q01);
+        await expect(heading).toHaveText(en.questions.q01.situation);
         await page.keyboard.press('2'); // ignored while waiting
         await page.clock.runFor(waitsFor);
       }
-      await expect(heading).toHaveText(en.questions.q02);
+      await expect(heading).toHaveText(en.questions.q02.situation);
       await expect(heading).toBeFocused();
-      await page.getByRole('button', { name: en.ui.question.back }).click();
-      await expect(page.getByRole('button', { name: `4 ${en.scale[3]}` })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
+      await page.getByRole('button', { name: en.ui.question.back, exact: true }).click();
+      await expect(answerButton(page, en, q01, 'S')).toHaveAttribute('aria-pressed', 'true');
     });
   }
 });

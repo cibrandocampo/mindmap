@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import en from '../../site/i18n/en.js';
 import gl from '../../site/i18n/gl.js';
 import { expectNoHorizontalScroll } from './helpers/a11y.js';
-import { answerAll, favour, styleLabel } from './helpers/answers.js';
+import { QUESTIONS } from '../../site/js/questions.js';
+import { answerAll, answerButton, favour, styleLabel } from './helpers/answers.js';
 import {
   collectCspViolations,
   collectErrors,
@@ -26,10 +27,10 @@ test('finishing the test shows the full result', async ({ page }) => {
   await expect(heading(page)).toBeFocused();
   await expect(page.getByRole('img', { name: texts.chartTitle })).toBeVisible();
   await expect(page.locator('.bars li')).toHaveText([
-    /Red · Dominance\s*75%/,
-    /Yellow · Influence\s*25%/,
-    /Green · Steadiness\s*25%/,
-    /Blue · Conscientiousness\s*25%/,
+    /Red · Dominance\s*100%/,
+    /Yellow · Influence\s*0%/,
+    /Green · Steadiness\s*0%/,
+    /Blue · Conscientiousness\s*0%/,
   ]);
   await expect(page.getByRole('heading', { name: texts.goodDay })).toBeVisible();
   await expect(page.getByText(en.notice)).toBeVisible();
@@ -42,10 +43,7 @@ test('Take it again forgets the result and starts over', async ({ page }) => {
   await expect(heading(page)).toHaveText(en.ui.welcome.title);
   await expect(page).toHaveURL(/\/mindmap\/$/);
   await page.getByRole('button', { name: en.ui.welcome.start }).click();
-  await expect(page.getByRole('button', { name: `1 ${en.scale[0]}` })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
+  await expect(answerButton(page, en, QUESTIONS[0], 'D')).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('a result link shows that result as your own, on the side its numbers give', async ({
@@ -107,7 +105,7 @@ test.describe('Share', () => {
     await page.getByRole('button', { name: texts.share }).click();
     await expect(page.getByRole('status')).toHaveText(texts.copied);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
-    expect(page.url()).toMatch(/\/mindmap\/#r=75-25-25-25$/);
+    expect(page.url()).toMatch(/\/mindmap\/#r=100-0-0-0$/);
     expect(await page.evaluate(() => window.shareCalls)).toBe(0);
   });
 
@@ -130,7 +128,7 @@ test.describe('Share', () => {
     const reader = await context.newPage();
     await reader.goto(link);
     await expect(reader.getByRole('heading', { level: 1 })).toHaveText(styleLabel(en, 'D'));
-    await expect(reader.locator('.bars li')).toHaveText([/75%/, /25%/, /25%/, /25%/]);
+    await expect(reader.locator('.bars li')).toHaveText([/100%/, /0%/, /0%/, /0%/]);
   });
 });
 

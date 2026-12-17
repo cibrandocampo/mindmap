@@ -3,71 +3,74 @@ import { QUESTIONS } from '../../site/js/questions.js';
 import {
   defaultColour,
   BALANCED_RADIUS,
+  percentagesOf,
   resultFromPercentages,
-  styleScores,
-  toPercentages,
 } from '../../site/js/scoring.js';
 
-/** Every question answered with the same value. */
-const all = (value) => Object.fromEntries(QUESTIONS.map((q) => [q.id, value]));
-
-/** Answers that push `style` to 1 and every other style to 0. */
-function pure(style) {
-  return Object.fromEntries(
-    QUESTIONS.map((q) => {
-      const agree = q.style === style;
-      return [q.id, agree !== q.reversed ? 5 : 1];
-    }),
-  );
+/** Answers with the given number of answers for each style, 25 in all. */
+function answersWith({ D = 0, I = 0, S = 0, C = 0 }) {
+  const chosen = ['D', 'I', 'S', 'C'].flatMap((style, i) => Array([D, I, S, C][i]).fill(style));
+  expect(chosen).toHaveLength(QUESTIONS.length);
+  return Object.fromEntries(QUESTIONS.map((q, i) => [q.id, chosen[i]]));
 }
 
-const resultOf = (answers) => resultFromPercentages(toPercentages(styleScores(answers)));
+const resultOf = (counts) => resultFromPercentages(percentagesOf(answersWith(counts)));
 
-describe('styleScores', () => {
-  it('gives every style 0.5 when every answer is 3', () => {
-    expect(styleScores(all(3))).toEqual({ D: 0.5, I: 0.5, S: 0.5, C: 0.5 });
+describe('percentagesOf', () => {
+  it('gives each style its share of the answers', () => {
+    expect(percentagesOf(answersWith({ D: 10, I: 7, S: 3, C: 5 }))).toEqual({
+      D: 40,
+      I: 28,
+      S: 12,
+      C: 20,
+    });
   });
 
-  it('counts a reversed item as 6 − answer', () => {
-    // All 5s: per style, 6 direct items at 5 and 2 reversed at 1 → mean 4 → 0.75.
-    expect(styleScores(all(5))).toEqual({ D: 0.75, I: 0.75, S: 0.75, C: 0.75 });
+  it('gives 100 to a style chosen every time and 0 to the rest', () => {
+    expect(percentagesOf(answersWith({ S: 25 }))).toEqual({ D: 0, I: 0, S: 100, C: 0 });
   });
 
-  it('reaches 1 for a style answered fully in its favour and 0 for the rest', () => {
-    expect(styleScores(pure('S'))).toEqual({ D: 0, I: 0, S: 1, C: 0 });
+  it('always adds up to 100 and never lands on an axis, for every possible split', () => {
+    let checked = 0;
+    for (let D = 0; D <= 25; D += 1)
+      for (let I = 0; I <= 25 - D; I += 1)
+        for (let S = 0; S <= 25 - D - I; S += 1) {
+          const p = percentagesOf(answersWith({ D, I, S, C: 25 - D - I - S }));
+          expect(p.D + p.I + p.S + p.C).toBe(100);
+          const { x, y } = resultFromPercentages(p).position;
+          expect([x, y]).not.toContain(0);
+          checked += 1;
+        }
+    expect(checked).toBe(3276); // 28 choose 3
   });
 
   it('throws on a missing answer', () => {
-    const answers = all(3);
+    const answers = answersWith({ D: 25 });
     delete answers.q17;
-    expect(() => styleScores(answers)).toThrow(RangeError);
+    expect(() => percentagesOf(answers)).toThrow(RangeError);
   });
 
-  it('throws on an answer outside 1–5 or not an integer', () => {
-    for (const bad of [0, 6, 2.5, '3']) {
-      expect(() => styleScores({ ...all(3), q01: bad })).toThrow(RangeError);
+  it('throws on an answer that is not a style', () => {
+    for (const bad of ['A', 'd', 1, null]) {
+      expect(() => percentagesOf({ ...answersWith({ D: 25 }), q01: bad })).toThrow(RangeError);
     }
   });
 });
 
-describe('toPercentages', () => {
-  it('rounds to the nearest integer, halves up', () => {
-    expect(toPercentages({ D: 0.125, I: 0.374, S: 0, C: 1 })).toEqual({
-      D: 13,
-      I: 37,
-      S: 0,
-      C: 100,
+describe('resultFromPercentages', () => {
+  it('is balanced when the answers are spread evenly', () => {
+    expect(resultOf({ D: 7, I: 6, S: 6, C: 6 })).toEqual({
+      kind: 'balanced',
+      position: { x: 0.04, y: 0.04 },
     });
   });
-});
 
-describe('resultFromPercentages', () => {
-  it('is balanced when every answer is 3', () => {
-    expect(resultOf(all(3))).toEqual({ kind: 'balanced', position: { x: 0, y: 0 } });
-  });
-
-  it('is balanced when someone agrees with everything', () => {
-    expect(resultOf(all(5)).kind).toBe('balanced');
+  it('is the style of the quadrant the four shares point to', () => {
+    expect(resultOf({ D: 10, I: 7, S: 3, C: 5 })).toEqual({
+      kind: 'style',
+      style: 'D',
+      position: { x: 0.36, y: 0.2 },
+    });
   });
 
   it.each([
@@ -76,7 +79,7 @@ describe('resultFromPercentages', () => {
     ['S', { x: -1, y: -1 }],
     ['C', { x: -1, y: 1 }],
   ])('places a pure %s profile in its corner', (style, position) => {
-    expect(resultOf(pure(style))).toEqual({ kind: 'style', style, position });
+    expect(resultOf({ [style]: 25 })).toEqual({ kind: 'style', style, position });
   });
 
   it.each([

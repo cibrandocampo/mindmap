@@ -1,4 +1,4 @@
-// Answers → per-style scores → percentages → chart position → result. Pure functions, no DOM.
+// Answers → percentages per style → chart position → result. Pure functions, no DOM.
 //
 // Percentages are the source of truth for the result: a fresh result and its link (which
 // carries only percentages) go through the same resultFromPercentages, so they always read alike.
@@ -8,26 +8,21 @@ import { QUESTIONS, STYLES } from './questions.js';
 export const BALANCED_RADIUS = 0.3;
 
 /**
- * Mean of each style's answers, normalised to 0…1. `answers` maps every question id to 1…5;
- * reversed items count 6 − answer. Throws on a missing or invalid answer (a bug, not user input).
+ * Share of the answers that went to each style, as integer percentages. `answers` maps every question
+ * id to the style of the chosen answer. With 25 questions each answer is worth exactly 4 %; rounding
+ * only clears float noise. Throws on a missing or unknown answer (a bug, not user input).
  */
-export function styleScores(answers) {
-  const sums = { D: 0, I: 0, S: 0, C: 0 };
+export function percentagesOf(answers) {
   const counts = { D: 0, I: 0, S: 0, C: 0 };
-  for (const { id, style, reversed } of QUESTIONS) {
-    const answer = answers[id];
-    if (!Number.isInteger(answer) || answer < 1 || answer > 5) {
-      throw new RangeError(`Invalid answer for ${id}: ${answer}`);
+  for (const { id } of QUESTIONS) {
+    if (!STYLES.includes(answers[id])) {
+      throw new RangeError(`Invalid answer for ${id}: ${answers[id]}`);
     }
-    sums[style] += reversed ? 6 - answer : answer;
-    counts[style] += 1;
+    counts[answers[id]] += 1;
   }
-  return Object.fromEntries(STYLES.map((s) => [s, (sums[s] / counts[s] - 1) / 4]));
-}
-
-/** Scores 0…1 → integer percentages 0–100. */
-export function toPercentages(scores) {
-  return Object.fromEntries(STYLES.map((s) => [s, Math.round(scores[s] * 100)]));
+  return Object.fromEntries(
+    STYLES.map((style) => [style, Math.round((counts[style] / QUESTIONS.length) * 100)]),
+  );
 }
 
 // Chart layout: C top-left, D top-right, S bottom-left, I bottom-right.

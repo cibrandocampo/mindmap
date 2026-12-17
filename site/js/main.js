@@ -6,10 +6,10 @@ import { createQuiz } from './quiz.js';
 import { renderQuestion } from './screens/question.js';
 import { renderResult } from './screens/result.js';
 import { renderWelcome } from './screens/welcome.js';
-import { defaultColour, resultFromPercentages, styleScores, toPercentages } from './scoring.js';
+import { defaultColour, percentagesOf, resultFromPercentages } from './scoring.js';
 import { copyLink, encodeFragment, parseFragment } from './share.js';
 
-const ADVANCE_DELAY = 300; // ms between choosing an answer and the next statement
+const ADVANCE_DELAY = 300; // ms between choosing an answer and the next situation
 const app = document.getElementById('app');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -56,7 +56,7 @@ function showQuestion() {
   show(
     () =>
       renderQuestion(app, state.dict, {
-        id: quiz.question.id,
+        question: quiz.question,
         index: quiz.index,
         total: quiz.total,
         value: quiz.answers[quiz.question.id],
@@ -68,8 +68,8 @@ function showQuestion() {
   );
 }
 
-function onAnswer(value) {
-  const done = state.quiz.answer(value);
+function onAnswer(style) {
+  const done = state.quiz.answer(style);
   if (done) finish();
   else showQuestion();
   updateLeaveGuard();
@@ -81,7 +81,7 @@ function onBack() {
 }
 
 function finish() {
-  const percentages = toPercentages(styleScores(state.quiz.answers));
+  const percentages = percentagesOf(state.quiz.answers);
   history.replaceState(null, '', `#${encodeFragment(percentages)}`);
   showResult(percentages, { focus: true });
 }

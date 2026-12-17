@@ -1,4 +1,4 @@
-// The test in progress: which statement is showing and the answers so far. Memory only: never
+// The test in progress: which situation is showing and the answers so far. Memory only: never
 // written to storage or to the URL.
 import { QUESTIONS } from './questions.js';
 
@@ -21,9 +21,9 @@ export function createQuiz(questions = QUESTIONS) {
     get answered() {
       return Object.keys(answers).length;
     },
-    /** Records the answer to the current statement and moves on; true once the last is answered. */
-    answer(value) {
-      answers[questions[index].id] = value;
+    /** Records the answer to the current situation (the style of the chosen one) and moves on; true once the last is answered. */
+    answer(style) {
+      answers[questions[index].id] = style;
       if (index === questions.length - 1) return true;
       index += 1;
       return false;
