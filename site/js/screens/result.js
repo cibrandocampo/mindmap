@@ -47,38 +47,58 @@ function button(text, className, onClick) {
   return node;
 }
 
+// Shares (%) from which a part has room for its percentage: on a wide screen, and on any screen.
+const LABEL_WIDE = 8;
+const LABEL_ALWAYS = 12;
+
+/** The styles from the highest percentage to the lowest, in D I S C order on a tie. */
+function byScore(percentages) {
+  return [...STYLES].sort((a, b) => percentages[b] - percentages[a]);
+}
+
 /**
- * The four scores: one bar split into the four colours, then each style with its percentage. The list
- * carries the information; the bar is decoration. Parts are drawn in proportion to the sum, which is
- * 100 except in a link from the first version of the test.
+ * The scores at a glance: one bar split into the four colours, highest first, each part with its
+ * percentage if it fits. Decoration: the list under the chart carries the information. Parts are drawn in proportion to
+ * the sum, which is 100 except in a link from the first version of the test.
  */
-function scores(dict, percentages) {
-  const total = STYLES.reduce((sum, style) => sum + percentages[style], 0) || 100;
-  const bar = svg('svg', {
-    viewBox: `0 0 ${total} 4`,
-    preserveAspectRatio: 'none',
-    class: 'split-bar',
-    'aria-hidden': 'true',
-  });
-  bar.append(svg('rect', { width: total, height: 4, class: 'track' }));
-  const ul = el('ul', undefined, 'bars');
+function splitBar(percentages) {
+  const total = STYLES.reduce((sum, style) => sum + percentages[style], 0);
+  const bar = svg('svg', { class: 'split-bar', 'aria-hidden': 'true' });
+  bar.append(svg('rect', { width: '100%', height: '100%', class: 'track' }));
   let x = 0;
-  for (const style of STYLES) {
-    const width = percentages[style];
-    if (width > 0) {
-      bar.append(svg('rect', { x, width, height: 4, class: `part fill-${style}` }));
-      if (x > 0) bar.append(svg('line', { x1: x, x2: x, y1: 0, y2: 4, class: 'gap' }));
+  for (const style of byScore(percentages).filter((s) => percentages[s] > 0)) {
+    const share = (percentages[style] / total) * 100;
+    bar.append(
+      svg('rect', { x: `${x}%`, width: `${share}%`, height: '100%', class: `part fill-${style}` }),
+    );
+    if (x > 0) bar.append(svg('line', { x1: `${x}%`, x2: `${x}%`, y2: '100%', class: 'gap' }));
+    if (share >= LABEL_WIDE) {
+      const label = svg('text', {
+        x: `${x + share / 2}%`,
+        y: '50%',
+        class: share >= LABEL_ALWAYS ? 'part-label' : 'part-label tight',
+      });
+      label.textContent = `${percentages[style]}%`;
+      bar.append(label);
     }
-    x += width;
+    x += share;
+  }
+  return bar;
+}
+
+/** Each style's dot, name and percentage, in the bar's order. */
+function scoreList(dict, percentages) {
+  const ul = el('ul', undefined, 'bars');
+  for (const style of byScore(percentages)) {
     const item = el('li');
     item.append(
       swatch(style),
-      el('span', styleLabel(dict, style)),
-      el('span', `${width}%`, 'bar-value'),
+      el('span', dict.styles[style].name),
+      el('span', `${percentages[style]}%`, 'bar-value'),
     );
     ul.append(item);
   }
-  return [bar, ul];
+  return ul;
 }
 
 const MINUS = String.fromCharCode(0x2212);
@@ -226,9 +246,10 @@ export function renderResult(root, dict, { percentages, colour, onColour, onShar
   title.tabIndex = -1;
   section.append(title, lead(dict, result));
   section.append(
+    splitBar(percentages),
     renderChart({ dict, percentages, result, label }),
     el('h2', texts.scoresHeading),
-    ...scores(dict, percentages),
+    scoreList(dict, percentages),
     howComputed(dict, percentages, label),
     ...explanation(dict, result),
   );

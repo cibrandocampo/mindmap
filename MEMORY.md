@@ -21,12 +21,18 @@ are local (git-ignored), so a fresh clone does not have them.
 - **Nothing stored, nothing sent** (2026-12): no storage APIs, no third-party origins, no analytics.
   **Why**: a product requirement from the start; reloading forgets everything.
 - **Result geometry** (2026-12-17): `x = D+I−S−C` (extraversion +), `y = D+C−I−S` (task +), in points,
-  −100…100; balanced when x² + y² < 30² (exclusive). The 30 points date from the first version, whose
-  scale ran to 200; keeping them keeps every old link's result (except exactly on an axis, once "between"), and only the drawing changed scale.
+  −100…100; balanced when x² + y² < 15².
+- **Balanced radius 15** (2026-12-17, was 30): the maintainer found the circle too large; 10 was also
+  considered, but the point would cover it. In a simulation with invented people, 2 to 6 % come out
+  balanced instead of 7 to 20 %. **Consequence**: an old link 15 to 30 points from the centre was
+  balanced and now shows a style.
   **Old links** (percentages not adding up to 100) still open: a sum of 0 counts as positive, the chart
   clamps and the split bar divides by the sum.
+- **Quadrant strength** (2026-12-17): each quadrant's opacity follows its percentage relative to the
+  highest, not to 100: an even profile is strong all over instead of dull. The strongest quadrant need
+  not be the point's (32-36-0-32: yellow is strongest, the point is in red), same as in the bar.
 - **Chart quarter turn** (2026-12, T010): C D on top, S I below (the first version had D I on top).
-  A rotation keeps every result's kind and styles, so old share links read the same (except on an axis, since "between" went); a unit test
+  A rotation keeps every result's kind and styles, so old share links read the same (except on an axis or 15 to 30 points from the centre); a unit test
   checks the whole 0…100 step-10 grid against the first rule.
 - **Colour names** (2026-12): styles are shown as "Red · Dominance" (`ui.styleLabel`), the colours
   people already use for DISC. Strengths/watch-outs gave way to good day / bad day.
@@ -90,7 +96,7 @@ are local (git-ignored), so a fresh clone does not have them.
   phone, enabling Pages ("GitHub Actions" source) and branch protection.
 - **Communication result** (2026-12): plan `docs/plans/communication-result.md` on
   `feat/communication-result` (quarter turn, colours, good/bad day, 16 pairs, Your colour; merged as PR #4). Follow-up on `feat/how-computed` (PR #5): How is this
-  worked out, axis renamed, chart frame as wide as the bars, How to communicate with…, welcome walk. Pending:
+  worked out, axis renamed, chart as wide as the bars (until T020), How to communicate with…, welcome walk. Pending:
   wording review of the new texts in gl/es/en.
 - **Work situations** (2026-12): plan `docs/plans/work-situations.md` on `feat/work-situations`: the 25
   situations, percentages that add up to 100, the chart on its whole scale, one split bar. Pending: wording

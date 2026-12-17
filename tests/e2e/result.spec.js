@@ -27,11 +27,12 @@ test('finishing the test shows the full result', async ({ page }) => {
   await expect(heading(page)).toBeFocused();
   await expect(page.getByRole('img', { name: texts.chartTitle })).toBeVisible();
   await expect(page.locator('.split-bar')).toBeVisible();
+  await expect(page.locator('.split-bar text')).toHaveText(['100%']);
   await expect(page.locator('.bars li')).toHaveText([
-    /Red · Dominance\s*100%/,
-    /Yellow · Influence\s*0%/,
-    /Green · Steadiness\s*0%/,
-    /Blue · Conscientiousness\s*0%/,
+    /Dominance\s*100%/,
+    /Influence\s*0%/,
+    /Steadiness\s*0%/,
+    /Conscientiousness\s*0%/,
   ]);
   await expect(page.getByRole('heading', { name: texts.goodDay })).toBeVisible();
   await expect(page.getByText(en.notice)).toBeVisible();

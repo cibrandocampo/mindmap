@@ -144,13 +144,8 @@ h1[tabindex='-1']:focus {
   block-size: auto;
 }
 
-/* The mark is the one bold element: stronger colours and larger letters than the result chart. */
-.chart-plot.mark .quadrant {
-  fill-opacity: 0.7;
-}
-
+/* Larger letters than the result chart: the mark is small. */
 .chart-plot.mark .quadrant-letter {
-  fill: var(--c-on-style);
   font-size: 40px;
 }
 
@@ -308,11 +303,12 @@ h1[tabindex='-1']:focus {
   color: var(--c-muted);
 }
 
-/* Chart: the plot spans the column, like the bars; the axis labels sit inside its edges and the
+/* Chart: the plot is centred, at most 26rem wide; the axis labels sit inside its edges and the
    point is drawn on a layer above them. All three share one grid cell. */
 .chart {
   display: grid;
-  margin: var(--space-4) 0 0;
+  max-inline-size: 26rem;
+  margin: var(--space-4) auto 0;
 }
 
 .chart > * {
@@ -322,7 +318,7 @@ h1[tabindex='-1']:focus {
 .chart-plot {
   inline-size: 100%;
   block-size: auto;
-  overflow: visible; /* a point on the plot's edge */
+  border-radius: 1.25rem;
 }
 
 .axis {
@@ -367,13 +363,12 @@ h1[tabindex='-1']:focus {
   margin-right: var(--space-2);
 }
 
+/* The point's layer: not clipped by the rounded corners, as a point can sit on the edge. */
 .chart > svg[aria-hidden] {
   z-index: 2;
+  overflow: visible;
+  border-radius: 0;
   pointer-events: none;
-}
-
-.chart-plot .quadrant {
-  fill-opacity: 0.35;
 }
 
 .chart-plot .quadrant-letter {
@@ -383,11 +378,23 @@ h1[tabindex='-1']:focus {
   font-weight: 760;
 }
 
-.chart-plot .frame,
+/* On a strong colour, dark in both themes. */
+.chart-plot .quadrant-letter.strong {
+  fill: var(--c-on-style);
+}
+
+/* The axes are gaps in the page colour, like those of the split bar. */
 .chart-plot .axis-line {
+  stroke: var(--c-bg);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Under the dashes, a ring in the page colour, so that they show on any quadrant. */
+.chart-plot .balanced-gap {
   fill: none;
-  stroke: var(--c-muted);
-  stroke-width: 1.5;
+  stroke: var(--c-bg);
+  stroke-width: 4;
 }
 
 .chart-plot .balanced-zone {
@@ -403,11 +410,11 @@ h1[tabindex='-1']:focus {
   stroke-width: 3;
 }
 
-/* Scores: one bar split into the four colours, then each style's dot, name and percentage. */
+/* The scores at a glance, above the chart: one bar split into the four colours. */
 .split-bar {
   display: block;
   inline-size: 100%;
-  block-size: 1.5rem;
+  block-size: 2rem;
   border-radius: var(--radius);
 }
 
@@ -416,13 +423,28 @@ h1[tabindex='-1']:focus {
   fill-opacity: 0.35;
 }
 
-/* The gap between two colours: a line in the page colour, the same width at any scale. */
+/* The gap between two colours: a line in the page colour. */
 .split-bar .gap {
   stroke: var(--c-bg);
   stroke-width: 2px;
-  vector-effect: non-scaling-stroke;
 }
 
+.split-bar .part-label {
+  fill: var(--c-on-style);
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* A small part has no room for its percentage on a narrow screen; the list below has it. */
+@media (width < 40rem) {
+  .split-bar .part-label.tight {
+    display: none;
+  }
+}
+
+/* Each style's dot, name and percentage. */
 .result .bars {
   display: grid;
   gap: var(--space-2);

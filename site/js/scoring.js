@@ -5,7 +5,7 @@
 import { QUESTIONS, STYLES } from './questions.js';
 
 /** Within this distance of the centre (axes in −1…1) the profile is balanced. */
-export const BALANCED_RADIUS = 0.3;
+export const BALANCED_RADIUS = 0.15;
 
 /**
  * Share of the answers that went to each style, as integer percentages. `answers` maps every question

@@ -40,8 +40,9 @@ const quadrants = ({ inset, cap }) => [
 ];
 const CHART_LETTERS = { inset: 16, cap: 18 }; // 28px letters (app.css)
 const MARK_LETTERS = { inset: 34, cap: 28 }; // 40px letters, further in: the mark is small
-// The image is exactly the plot, so its frame lines up with the column; a point on the edge
-// overflows it (`overflow: visible` in app.css).
+const MARK_OPACITY = { D: 0.7, I: 0.7, S: 0.7, C: 0.7 };
+// The image is exactly the plot, clipped by its rounded corners; the result's point sits on a layer of
+// its own, so one on the edge is drawn whole (`overflow: visible` in app.css).
 const VIEW_BOX = `${LEFT} ${LEFT} ${PLOT} ${PLOT}`;
 
 function text(content, attributes) {
@@ -57,17 +58,45 @@ function paragraph(content, className) {
   return p;
 }
 
-/** The plot both charts share: the four lettered quadrants, the frame, the axes, the balanced zone. */
-function plot(attributes, letters = CHART_LETTERS) {
+// The more a style weighs in the result, the stronger its quadrant: opacity from FAINT (0 %) to FULL
+// (the highest of the four, whatever it is, so an even profile is strong all over).
+const FAINT = 0.15;
+const FULL = 0.85;
+const STRONG = 0.6; // from here on the letter is dark in both themes, to stay readable (app.css)
+
+/** `{ D, I, S, C }` percentages → the opacity of each quadrant. */
+export function quadrantOpacity(percentages) {
+  const highest = Math.max(...Object.values(percentages)) || 1;
+  return Object.fromEntries(
+    Object.entries(percentages).map(([style, p]) => [
+      style,
+      FAINT + (FULL - FAINT) * (p / highest),
+    ]),
+  );
+}
+
+/** The plot both charts share: the four lettered quadrants, the axes, the balanced zone. */
+function plot(attributes, letters, opacity) {
   const image = svg('svg', { viewBox: VIEW_BOX, ...attributes });
   for (const [style, x, y, anchor, lx, ly] of quadrants(letters)) {
-    image.append(svg('rect', { x, y, width: HALF, height: HALF, class: `quadrant fill-${style}` }));
-    image.append(text(style, { x: lx, y: ly, 'text-anchor': anchor, class: 'quadrant-letter' }));
+    const strength = opacity[style];
+    const letter = strength >= STRONG ? 'quadrant-letter strong' : 'quadrant-letter';
+    image.append(
+      svg('rect', {
+        x,
+        y,
+        width: HALF,
+        height: HALF,
+        class: `quadrant fill-${style}`,
+        'fill-opacity': strength,
+      }),
+      text(style, { x: lx, y: ly, 'text-anchor': anchor, class: letter }),
+    );
   }
   image.append(
-    svg('rect', { x: LEFT, y: LEFT, width: PLOT, height: PLOT, class: 'frame' }),
     svg('line', { x1: LEFT, y1: MID, x2: LEFT + PLOT, y2: MID, class: 'axis-line' }),
     svg('line', { x1: MID, y1: LEFT, x2: MID, y2: LEFT + PLOT, class: 'axis-line' }),
+    svg('circle', { cx: MID, cy: MID, r: BALANCED_RADIUS * HALF, class: 'balanced-gap' }),
     svg('circle', { cx: MID, cy: MID, r: BALANCED_RADIUS * HALF, class: 'balanced-zone' }),
   );
   return image;
@@ -104,8 +133,12 @@ export function walkStops(random = Math.random) {
  * quadrants before it settles in the centre. Decorative; still when the reader prefers reduced motion.
  */
 export function welcomeMark() {
-  const image = plot({ class: 'chart-plot mark', 'aria-hidden': 'true' }, MARK_LETTERS);
-  const dot = point(toSvgPoint({ x: 0, y: 0 }), 18);
+  const image = plot(
+    { class: 'chart-plot mark', 'aria-hidden': 'true' },
+    MARK_LETTERS,
+    MARK_OPACITY,
+  );
+  const dot = point(toSvgPoint({ x: 0, y: 0 }), 14);
   image.append(dot);
   if (globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
     const centre = toSvgPoint({ x: 0, y: 0 });
@@ -125,12 +158,16 @@ export function welcomeMark() {
  */
 export function renderChart({ dict, percentages, result, label }) {
   const { axes } = dict.ui.result;
-  const image = plot({
-    class: 'chart-plot',
-    role: 'img',
-    'aria-labelledby': 'chart-title',
-    'aria-describedby': 'chart-desc',
-  });
+  const image = plot(
+    {
+      class: 'chart-plot',
+      role: 'img',
+      'aria-labelledby': 'chart-title',
+      'aria-describedby': 'chart-desc',
+    },
+    CHART_LETTERS,
+    quadrantOpacity(percentages),
+  );
   const title = svg('title', { id: 'chart-title' });
   title.textContent = dict.ui.result.chartTitle;
   const desc = svg('desc', { id: 'chart-desc' });

@@ -1,6 +1,9 @@
 # Mindmap — 25 work situations instead of 32 statements
 
-> **Implemented** (2026-12-17) on `feat/work-situations`, tasks T016–T019, without deviations.
+> **Implemented** (2026-12-17) on `feat/work-situations`, tasks T016–T020. Deviations, asked for by the maintainer on
+> seeing it: the balanced radius is 15 points, not 30; the split bar sits above the chart, sorted from
+> highest to lowest, and shows the percentages, with the list under the chart; the chart is at most 26rem wide,
+> with rounded corners, and each quadrant is as strong as its style's share.
 
 ## Context
 

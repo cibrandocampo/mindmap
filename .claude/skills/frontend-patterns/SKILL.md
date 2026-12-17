@@ -40,7 +40,8 @@ different meanings.
   subtag, else `en`), `t(dict, 'dotted.key', vars)` (fills `{name}`; a missing key or value throws),
   `setLanguage(lang)` (sets `<html lang>` and the title, returns the deeply frozen dictionary).
   Lists (`goodDay`, `badDay`, `pairs.X.Y.communicate`) are read from the dictionary
-  directly. Styles are shown as `ui.styleLabel` ("Red · Dominance"), never the bare name.
+  directly. Styles are shown as `ui.styleLabel` ("Red · Dominance"), never the bare name,
+  except in the score list, where the dot already gives the colour.
 - Every visible string comes from the dictionary, including `aria-label`, `<title>` and the chart's
   accessible description.
 - `tests/unit/i18n.test.js` fails if a key is missing, extra, out of order or empty in any language,
@@ -66,8 +67,9 @@ different meanings.
   part headings.
 - **Share** copies the result's address to the clipboard and says so in a `role="status"` line; if
   the copy fails, the same line says to copy the address from the browser bar. No share sheet.
-- **Scores**: one bar split into the four colours (`.split-bar`, decoration, parts in proportion to their
-  sum) over a list with each style's `.swatch`, label and percentage, which carries the information.
+- **Scores**: above the chart, one bar split into the four colours (`.split-bar`, decoration, parts in
+  proportion to their sum, highest first, each with its percentage if it fits); under the chart, a list in the same order with each
+  style's `.swatch`, name and percentage, which carries the information.
 - Progress: a native `<progress>` named "Situation 7 of 25" plus the visible "7 / 25" (hidden from
   assistive tech, the bar already says it). Never focus the `<progress>`.
 - Back works from every situation but the first (where it is `disabled`); changing an earlier
@@ -81,10 +83,12 @@ different meanings.
 
 Concept: "a map of how you act". The **four-colour quadrant mark** (`welcomeMark()` in `chart.js`:
 C top-left, D top-right, S bottom-left, I bottom-right) is the one bold element: the result chart in
-small, stronger colours, its point taking a walk through the four quadrants (under five seconds, so no
+small, its four colours equally strong, its point taking a walk through the four quadrants (under five seconds, so no
 pause control; still under reduced motion) before settling in the centre. Centred above the welcome's left-aligned text, it opens the welcome screen
-and becomes the result chart, whose frame spans the column like the split bar, axis labels inside its
-edges. Everything else is quiet: cool neutral page, ink text, no cards,
+and becomes the result chart, centred, at most 26rem wide so that it does not fill the screen, axis labels
+inside its edges. Chart and split bar share one look: rounded corners, no frame, and gaps in the page
+colour between the colours. In the result chart each quadrant is as strong as its style's percentage,
+relative to the highest (`quadrantOpacity()`); letters turn dark on the strong ones. Everything else is quiet: cool neutral page, ink text, no cards,
 gradients, shadows or eyebrow labels.
 
 - **Tokens** (`site/css/tokens.css`, light by default, dark through `@media (prefers-color-scheme:

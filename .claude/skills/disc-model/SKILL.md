@@ -41,8 +41,10 @@ the "DiSC" spelling or brand names. Ideas and topics may inspire; the wording is
 - **Layout history**: the first version had D top-left, I top-right, S bottom-right, C bottom-left.
   In 2026-12 the chart turned a quarter to the layout above. A rotation keeps both the distance from
   the centre and which styles are neighbours, so every percentage set kept its kind and style.
-  Later that month the scale doubled, because the percentages came to add up to 100. Shared links stayed
-  valid (one exactly on an axis, once "between two styles", now shows one of the two). A unit test checks this against the old rule.
+  Later that month the scale doubled, because the percentages came to add up to 100. Shared links still
+  open, and two things read differently: one exactly on an axis (once "between two styles") now shows one
+  of the two, and one 15 to 30 points from the centre (balanced while the radius was 30) now shows a
+  style. A unit test checks this against the old rule.
 
 ## Questions
 
@@ -73,7 +75,7 @@ Pure functions in `site/js/scoring.js`:
   up to 100. A missing or unknown answer throws. **Percentages are the source of truth** for the result: a fresh
   result and its link (which carries only percentages) go through the same function.
 - `resultFromPercentages(p)` → `{ kind, position }`, from `xn = D + I − S − C` and `yn = D + C − I − S`:
-  - `balanced` when the point is closer than 30 points to the centre (`BALANCED_RADIUS` 0.3, exclusive);
+  - `balanced` when the point is closer than 15 points to the centre (`BALANCED_RADIUS` 0.15);
   - otherwise `style`, by quadrant. A sum of exactly 0, only possible in a link from the first version
     (whose percentages did not add up to 100), counts as positive.
   `position` is `{ x: xn / 100, y: yn / 100 }`, for the chart, which clamps old links that go beyond.

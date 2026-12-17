@@ -91,28 +91,28 @@ describe('resultFromPercentages', () => {
     expect(resultFromPercentages(p)).toMatchObject({ kind: 'style', style });
   });
 
-  it('uses a balanced radius of 30 points, 0.3 of the chart', () => {
-    expect(BALANCED_RADIUS).toBe(0.3);
+  it('uses a balanced radius of 15 points, 0.15 of the chart', () => {
+    expect(BALANCED_RADIUS).toBe(0.15);
   });
 
-  it('treats the balanced radius as exclusive', () => {
-    // xn = 30, yn = 0: distance exactly BALANCED_RADIUS → not balanced.
-    expect(resultFromPercentages({ D: 60, I: 50, S: 45, C: 35 })).toEqual({
+  it('is a style just outside the radius', () => {
+    // xn = 14, yn = 6: 196 + 36 > 225. (Whole percentages never land exactly on the circle.)
+    expect(resultFromPercentages({ D: 60, I: 50, S: 50, C: 46 })).toEqual({
       kind: 'style',
       style: 'D',
-      position: { x: 0.3, y: 0 },
+      position: { x: 0.14, y: 0.06 },
     });
   });
 
   it('is balanced just inside the radius', () => {
-    // xn = 28, yn = −8: 784 + 64 < 900.
-    expect(resultFromPercentages({ D: 50, I: 54, S: 40, C: 36 }).kind).toBe('balanced');
+    // xn = 14, yn = 4: 196 + 16 < 225.
+    expect(resultFromPercentages({ D: 59, I: 50, S: 50, C: 45 }).kind).toBe('balanced');
   });
 
-  // The first version's rule, kept here verbatim, proves that turning the chart a quarter and doubling
-  // its scale (both 2026-12) changed no shared result: same kind and style, and the position is the
-  // old one turned (x_new = y_old, y_new = −x_old) at twice the scale. Only a result exactly on an
-  // axis, which read as between two styles, now shows one of the two.
+  // The first version's rule, kept here verbatim, proves what later changes did to shared results. The
+  // position is the old one turned a quarter (x_new = y_old, y_new = −x_old) at twice the scale. Kind
+  // and style are the same, except exactly on an axis, which read as between two styles and now shows
+  // one of the two, and from 15 to 30 points from the centre, once balanced and now a style.
   function firstVersionResult(p) {
     const xn = p.I + p.S - p.D - p.C;
     const yn = p.D + p.I - p.S - p.C;
@@ -124,7 +124,7 @@ describe('resultFromPercentages', () => {
     return { kind: 'between', styles, xn, yn };
   }
 
-  it('gives every old link the result it had in the first version', () => {
+  it('gives an old link its first result, except on an axis or 15 to 30 points from the centre', () => {
     const steps = Array.from({ length: 11 }, (_, i) => i * 10);
     let checked = 0;
     for (const D of steps)
@@ -135,6 +135,8 @@ describe('resultFromPercentages', () => {
             const now = resultFromPercentages(p);
             const before = firstVersionResult(p);
             if (before.kind === 'between') expect(before.styles).toContain(now.style);
+            else if (before.kind === 'balanced')
+              expect(now.kind).toBe(before.xn ** 2 + before.yn ** 2 < 225 ? 'balanced' : 'style');
             else expect([now.kind, now.style]).toEqual([before.kind, before.style]);
             expect(now.position.x).toBe(before.yn / 100);
             expect(now.position.y).toBe(-before.xn / 100 || 0);
