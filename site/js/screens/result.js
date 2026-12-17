@@ -14,13 +14,9 @@ export function styleLabel(dict, style) {
   return t(dict, 'ui.styleLabel', { colour, name });
 }
 
-/** The result in words: a style label, "Between A and B" or the balanced title. */
+/** The result in words: a style label or the balanced title. */
 export function resultTitle(dict, result) {
   if (result.kind === 'balanced') return dict.results.balanced.title;
-  if (result.kind === 'between') {
-    const [a, b] = result.styles.map((style) => styleLabel(dict, style));
-    return t(dict, 'results.between', { a, b });
-  }
   return styleLabel(dict, result.style);
 }
 
@@ -117,40 +113,22 @@ function howComputed(dict, percentages, label) {
 function explanation(dict, result) {
   if (result.kind === 'balanced') return [];
   const { result: texts } = dict.ui;
-  if (result.kind === 'style') {
-    const style = dict.styles[result.style];
-    return [
-      el('h2', texts.yourStyle),
-      el('p', style.description),
-      el('h2', texts.goodDay),
-      list(style.goodDay),
-      el('h2', texts.badDay),
-      list(style.badDay),
-    ];
-  }
-  // Between two styles: both descriptions, then each day with one list per style.
-  const day = (key) =>
-    result.styles.flatMap((style) => [
-      el('h3', styleLabel(dict, style)),
-      list(dict.styles[style][key]),
-    ]);
+  const style = dict.styles[result.style];
   return [
-    ...result.styles.flatMap((style) => [
-      el('h2', styleLabel(dict, style)),
-      el('p', dict.styles[style].description),
-    ]),
+    el('h2', texts.yourStyle),
+    el('p', style.description),
     el('h2', texts.goodDay),
-    ...day('goodDay'),
+    list(style.goodDay),
     el('h2', texts.badDay),
-    ...day('badDay'),
+    list(style.badDay),
   ];
 }
 
-/** The lead under the heading: the tagline(s), or the balanced text. */
+/** The lead under the heading: the tagline, or the balanced text. */
 function lead(dict, result) {
-  if (result.kind === 'balanced') return [el('p', dict.results.balanced.text, 'lead')];
-  const styles = result.kind === 'between' ? result.styles : [result.style];
-  return styles.map((style) => el('p', dict.styles[style].tagline, 'lead'));
+  const text =
+    result.kind === 'balanced' ? dict.results.balanced.text : dict.styles[result.style].tagline;
+  return el('p', text, 'lead');
 }
 
 function fourColours(dict) {
@@ -231,7 +209,7 @@ export function renderResult(root, dict, { percentages, colour, onColour, onShar
   const section = el('section', undefined, 'result stack');
   const title = el('h1', label);
   title.tabIndex = -1;
-  section.append(title, ...lead(dict, result));
+  section.append(title, lead(dict, result));
   section.append(
     renderChart({ dict, percentages, result, label }),
     el('h2', texts.scoresHeading),

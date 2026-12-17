@@ -74,7 +74,7 @@ test('reloading a result shows exactly the same page', async ({ page }) => {
 test('a result link opens in the reader’s own language', async ({ page }) => {
   await page.goto('./#r=60-50-30-20');
   await page.getByRole('button', { name: 'Galego' }).click();
-  await expect(heading(page)).toHaveText(`Entre ${styleLabel(gl, 'D')} e ${styleLabel(gl, 'I')}`);
+  await expect(heading(page)).toHaveText(styleLabel(gl, 'D'));
 });
 
 test('a link changed while the page is open is followed', async ({ page }) => {

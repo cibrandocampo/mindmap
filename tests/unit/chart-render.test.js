@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../../site/i18n/en.js';
 import { CHART, renderChart, toSvgPoint } from '../../site/js/chart.js';
-import { resultFromPercentages } from '../../site/js/scoring.js';
+import { BALANCED_RADIUS, resultFromPercentages } from '../../site/js/scoring.js';
 
 const PERCENTAGES = { D: 90, I: 60, S: 10, C: 20 };
 
@@ -57,7 +57,7 @@ describe('renderChart', () => {
     const { image } = render();
     const zone = image.querySelector('.balanced-zone');
     const centre = toSvgPoint({ x: 0, y: 0 });
-    const edge = toSvgPoint({ x: 0.15, y: 0 });
+    const edge = toSvgPoint({ x: BALANCED_RADIUS, y: 0 });
     expect(+zone.getAttribute('cx')).toBe(centre.cx);
     expect(+zone.getAttribute('cy')).toBe(centre.cy);
     expect(+zone.getAttribute('r')).toBeCloseTo(edge.cx - centre.cx, 9);
@@ -89,7 +89,8 @@ describe('renderChart', () => {
       corner,
     );
     const inside = ({ cx, cy }) => cx > x && cx < x + w && cy > y && cy < y + h;
-    expect(inside(toSvgPoint(resultFromPercentages(p).position))).toBe(true);
+    const point = toSvgPoint(resultFromPercentages(p).position); // on the quadrant's outer corner
+    expect([point.cx, point.cy]).toEqual([x < mid ? x : x + w, y < mid ? y : y + h]);
     const letter = [...image.querySelectorAll('.quadrant-letter')].find(
       (l) => l.textContent === style,
     );

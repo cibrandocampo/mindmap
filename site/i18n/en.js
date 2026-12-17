@@ -48,8 +48,7 @@ export default {
       howComputed: 'How is this worked out?',
       howIntro:
         'Each percentage measures, on its own, how much you agree with that style’s statements. The chart does not place you by the highest one: it combines all four. Across, it weighs red + yellow (extraversion) against green + blue (introversion); up, red + blue (task) against yellow + green (people).',
-      howCentre:
-        'A point inside the circle in the centre is a balanced profile; one exactly on an axis lies between two styles.',
+      howCentre: 'A point inside the circle in the centre is a balanced profile.',
       howPace: 'Across: ({D} + {I}) − ({S} + {C}) = {value}\u00a0→ {side}',
       howFocus: 'Up: ({D} + {C}) − ({I} + {S}) = {value}\u00a0→ {side}',
       howResult: 'Result: {result}',
@@ -166,7 +165,6 @@ export default {
       title: 'A balanced profile',
       text: 'No style clearly stands out in your answers: you draw on all four depending on the situation. That flexibility is a strength in itself.',
     },
-    between: 'Between {a} and {b}',
   },
   pairs: {
     D: {

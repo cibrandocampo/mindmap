@@ -48,8 +48,7 @@ export default {
       howComputed: '¿Cómo se calcula?',
       howIntro:
         'Cada porcentaje mide, por separado, cuánto te identificas con las afirmaciones de ese estilo. El gráfico no te sitúa por el más alto: combina los cuatro. En horizontal compara rojo + amarillo (extroversión) con verde + azul (introversión); en vertical, rojo + azul (tarea) con amarillo + verde (personas).',
-      howCentre:
-        'Si el punto cae dentro del círculo central, el perfil es equilibrado; si cae justo sobre un eje, queda entre dos estilos.',
+      howCentre: 'Si el punto cae dentro del círculo central, el perfil es equilibrado.',
       howPace: 'Horizontal: ({D} + {I}) − ({S} + {C}) = {value}\u00a0→ {side}',
       howFocus: 'Vertical: ({D} + {C}) − ({I} + {S}) = {value}\u00a0→ {side}',
       howResult: 'Resultado: {result}',
@@ -172,7 +171,6 @@ export default {
       title: 'Un perfil equilibrado',
       text: 'Ningún estilo destaca claramente en tus respuestas: recurres a los cuatro según la situación. Esa flexibilidad ya es un punto fuerte.',
     },
-    between: 'Entre {a} y {b}',
   },
   pairs: {
     D: {

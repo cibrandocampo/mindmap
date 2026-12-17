@@ -79,7 +79,6 @@ describe('the language files', () => {
   it.each(LANGS)('%s fills every placeholder the screens use', (lang) => {
     const dict = DICTS[lang];
     expect(t(dict, 'ui.question.progressLabel', { n: 1, total: 32 })).not.toMatch(/[{}]/);
-    expect(t(dict, 'results.between', { a: 'A', b: 'B' })).not.toMatch(/[{}]/);
     const vars = { D: 1, I: 2, S: 3, C: 4, result: 'R' };
     expect(t(dict, 'ui.result.chartDesc', vars)).not.toMatch(/[{}]/);
     expect(t(dict, 'ui.styleLabel', { colour: 'C', name: 'N' })).not.toMatch(/[{}]/);

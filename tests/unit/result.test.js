@@ -6,7 +6,6 @@ import { renderResult, resultTitle, styleLabel } from '../../site/js/screens/res
 
 const STYLE = { D: 90, I: 60, S: 10, C: 20 }; // Dominance
 const BALANCED = { D: 50, I: 50, S: 50, C: 50 };
-const BETWEEN = { D: 60, I: 50, S: 30, C: 20 }; // on the horizontal axis: D and I
 const STYLES = ['D', 'I', 'S', 'C'];
 const label = (style, dict = en) => styleLabel(dict, style);
 
@@ -33,11 +32,6 @@ afterEach(() => document.body.replaceChildren());
 describe('resultTitle', () => {
   it('names a single style by colour and name', () => {
     expect(resultTitle(en, { kind: 'style', style: 'S' })).toBe('Green · Steadiness');
-  });
-
-  it('names the two styles of a result between quadrants', () => {
-    const title = resultTitle(gl, { kind: 'between', styles: ['D', 'I'] });
-    expect(title).toBe('Entre Vermello · Dominancia e Amarelo · Influencia');
   });
 
   it('uses the balanced title', () => {
@@ -76,31 +70,6 @@ describe('renderResult', () => {
       en.ui.result.communicateHeading,
     ]);
     expect(root.querySelectorAll('.result > ul:not(.bars)')).toHaveLength(0);
-  });
-
-  it('for a result between two styles: both labels, taglines, descriptions and days', () => {
-    const { root, texts } = render(BETWEEN);
-    const { D, I } = en.styles;
-    const { result: ui } = en.ui;
-    expect(root.querySelector('h1').textContent).toBe(`Between ${label('D')} and ${label('I')}`);
-    expect(texts('.result > .lead')).toEqual([D.tagline, I.tagline]);
-    expect(texts('.result > h2, .communication > h2')).toEqual([
-      ui.scoresHeading,
-      label('D'),
-      label('I'),
-      ui.goodDay,
-      ui.badDay,
-      ui.communicateHeading,
-    ]);
-    expect(texts('.result > h3')).toEqual([label('D'), label('I'), label('D'), label('I')]);
-    expect(texts('.result > p')).toEqual(expect.arrayContaining([D.description, I.description]));
-    const lists = [...root.querySelectorAll('.result > ul:not(.bars)')];
-    expect(lists.map((ul) => [...ul.children].map((li) => li.textContent))).toEqual([
-      D.goodDay,
-      I.goodDay,
-      D.badDay,
-      I.badDay,
-    ]);
   });
 
   it('shows the four percentages as text', () => {
@@ -197,9 +166,9 @@ describe('communication', () => {
     expect(root.querySelector('.pair li').textContent).toBe(en.pairs.D.I.communicate[0]);
   });
 
-  it('speaks from your colour: the higher of the two between styles', () => {
-    const { root } = render(BETWEEN, { colour: 'S' }); // D 60 > I 50
-    expect(root.querySelector('.pair li').textContent).toBe(en.pairs.D.S.communicate[0]);
+  it('speaks from your highest colour when balanced', () => {
+    const { root } = render({ D: 50, I: 50, S: 50, C: 55 }, { colour: 'S' });
+    expect(root.querySelector('.pair li').textContent).toBe(en.pairs.C.S.communicate[0]);
   });
 
   it('the pair holds its four parts, each under its heading', () => {
@@ -275,14 +244,12 @@ describe('how it is worked out', () => {
   });
 
   it('writes a negative sum with a minus sign and a zero as on the axis', () => {
-    const details = how({ D: 20, I: 30, S: 50, C: 60 }); // between C and S
+    const details = how({ D: 20, I: 30, S: 50, C: 60 });
     expect(sums(details)).toEqual([
       'Across: (Red 20 + Yellow 30) − (Green 50 + Blue 60) = −60\u00a0→ Introversion',
       'Up: (Red 20 + Blue 60) − (Yellow 30 + Green 50) = 0\u00a0→ on the axis',
     ]);
-    expect(details.querySelector('.how-result').textContent).toBe(
-      `Result: Between ${label('C')} and ${label('S')}`,
-    );
+    expect(details.querySelector('.how-result').textContent).toBe(`Result: ${label('C')}`);
   });
 
   it('speaks the reader’s language', () => {
