@@ -403,35 +403,43 @@ h1[tabindex='-1']:focus {
   stroke-width: 3;
 }
 
-/* Bars: name and percentage as text, the bar beneath. */
+/* Scores: one bar split into the four colours, then each style's dot, name and percentage. */
+.split-bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 1.5rem;
+  border-radius: var(--radius);
+}
+
+.split-bar .track {
+  fill: var(--c-line);
+  fill-opacity: 0.35;
+}
+
+/* The gap between two colours: a line in the page colour, the same width at any scale. */
+.split-bar .gap {
+  stroke: var(--c-bg);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
 .result .bars {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: 0;
   list-style: none;
 }
 
 .bars li {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-1) var(--space-3);
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .bar-value {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.bars svg {
-  grid-column: 1 / -1;
-  inline-size: 100%;
-  block-size: 0.75rem;
-  border-radius: 1e5px;
-}
-
-.bars .track {
-  fill: var(--c-line);
-  fill-opacity: 0.35;
 }
 
 .actions {

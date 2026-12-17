@@ -26,6 +26,7 @@ test('finishing the test shows the full result', async ({ page }) => {
   await expect(heading(page)).toHaveText(styleLabel(en, 'D'));
   await expect(heading(page)).toBeFocused();
   await expect(page.getByRole('img', { name: texts.chartTitle })).toBeVisible();
+  await expect(page.locator('.split-bar')).toBeVisible();
   await expect(page.locator('.bars li')).toHaveText([
     /Red · Dominance\s*100%/,
     /Yellow · Influence\s*0%/,

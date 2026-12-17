@@ -82,6 +82,51 @@ describe('renderResult', () => {
     ]);
   });
 
+  describe('the split bar', () => {
+    const bar = (percentages) => render(percentages).root.querySelector('.split-bar');
+    const parts = (svg) =>
+      [...svg.querySelectorAll('.part')].map((p) => [
+        p.getAttribute('class'),
+        +p.getAttribute('x'),
+        +p.getAttribute('width'),
+      ]);
+
+    it('gives each colour its share, one after another, and is decoration', () => {
+      const svg = bar({ D: 40, I: 28, S: 12, C: 20 });
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+      expect(svg.getAttribute('viewBox')).toBe('0 0 100 4');
+      expect(parts(svg)).toEqual([
+        ['part fill-D', 0, 40],
+        ['part fill-I', 40, 28],
+        ['part fill-S', 68, 12],
+        ['part fill-C', 80, 20],
+      ]);
+    });
+
+    it('separates neighbouring colours only, not the ends of the bar', () => {
+      const gaps = [...bar({ D: 0, I: 28, S: 0, C: 72 }).querySelectorAll('.gap')];
+      expect(gaps.map((g) => g.getAttribute('x1'))).toEqual(['28']);
+    });
+
+    it('leaves out a style at 0 %, which stays in the list', () => {
+      const { root, texts } = render({ D: 100, I: 0, S: 0, C: 0 });
+      expect(parts(root.querySelector('.split-bar'))).toEqual([['part fill-D', 0, 100]]);
+      expect(texts('.bar-value')).toEqual(['100%', '0%', '0%', '0%']);
+    });
+
+    it('is filled by an old link, whose percentages do not add up to 100', () => {
+      const svg = bar(STYLE); // 90 + 60 + 10 + 20
+      expect(svg.getAttribute('viewBox')).toBe('0 0 180 4');
+      expect(parts(svg).at(-1)).toEqual(['part fill-C', 160, 20]);
+    });
+
+    it('is an empty track when every percentage is 0', () => {
+      const svg = bar({ D: 0, I: 0, S: 0, C: 0 });
+      expect(parts(svg)).toEqual([]);
+      expect(svg.querySelector('.track').getAttribute('width')).toBe('100');
+    });
+  });
+
   it('includes the chart', () => {
     const { root } = render(STYLE);
     expect(root.querySelector('figure.chart svg[role="img"]')).not.toBeNull();

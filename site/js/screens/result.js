@@ -33,6 +33,13 @@ function list(items) {
   return ul;
 }
 
+/** A style's colour dot, always beside its name. */
+function swatch(style) {
+  const dot = el('span', undefined, `swatch swatch-${style}`);
+  dot.setAttribute('aria-hidden', 'true');
+  return dot;
+}
+
 function button(text, className, onClick) {
   const node = el('button', text, className);
   node.type = 'button';
@@ -40,28 +47,38 @@ function button(text, className, onClick) {
   return node;
 }
 
-/** The four percentages as text, each with a bar drawn to scale (the bar is decoration). */
-function bars(dict, percentages) {
+/**
+ * The four scores: one bar split into the four colours, then each style with its percentage. The list
+ * carries the information; the bar is decoration. Parts are drawn in proportion to the sum, which is
+ * 100 except in a link from the first version of the test.
+ */
+function scores(dict, percentages) {
+  const total = STYLES.reduce((sum, style) => sum + percentages[style], 0) || 100;
+  const bar = svg('svg', {
+    viewBox: `0 0 ${total} 4`,
+    preserveAspectRatio: 'none',
+    class: 'split-bar',
+    'aria-hidden': 'true',
+  });
+  bar.append(svg('rect', { width: total, height: 4, class: 'track' }));
   const ul = el('ul', undefined, 'bars');
+  let x = 0;
   for (const style of STYLES) {
+    const width = percentages[style];
+    if (width > 0) {
+      bar.append(svg('rect', { x, width, height: 4, class: `part fill-${style}` }));
+      if (x > 0) bar.append(svg('line', { x1: x, x2: x, y1: 0, y2: 4, class: 'gap' }));
+    }
+    x += width;
     const item = el('li');
-    const bar = svg('svg', {
-      viewBox: '0 0 100 4',
-      preserveAspectRatio: 'none',
-      'aria-hidden': 'true',
-    });
-    bar.append(
-      svg('rect', { width: 100, height: 4, class: 'track' }),
-      svg('rect', { width: percentages[style], height: 4, class: `fill-${style}` }),
-    );
     item.append(
-      el('span', styleLabel(dict, style), 'bar-name'),
-      el('span', `${percentages[style]}%`, 'bar-value'),
-      bar,
+      swatch(style),
+      el('span', styleLabel(dict, style)),
+      el('span', `${width}%`, 'bar-value'),
     );
     ul.append(item);
   }
-  return ul;
+  return [bar, ul];
 }
 
 const MINUS = String.fromCharCode(0x2212);
@@ -73,7 +90,7 @@ function signed(value) {
 }
 
 /**
- * "How is this worked out?": the percentages measure each style on its own, the chart combines
+ * "How is this worked out?": the percentages are each style's share, the chart combines
  * them, so the highest percentage need not be the result's colour. Shows the rule and the reader's
  * own sums on each axis, the same integers scoring.resultFromPercentages decides on.
  */
@@ -187,10 +204,8 @@ function communication(dict, { result, percentages, colour, onColour }) {
       onColour(style);
       pair.replaceChildren(pairBlock(dict, you, style));
     });
-    const swatch = el('span', undefined, `swatch swatch-${style}`);
-    swatch.setAttribute('aria-hidden', 'true');
     const chip = el('label', undefined, 'colour');
-    chip.append(input, swatch, el('span', styleLabel(dict, style)));
+    chip.append(input, swatch(style), el('span', styleLabel(dict, style)));
     fieldset.append(chip);
   }
 
@@ -213,7 +228,7 @@ export function renderResult(root, dict, { percentages, colour, onColour, onShar
   section.append(
     renderChart({ dict, percentages, result, label }),
     el('h2', texts.scoresHeading),
-    bars(dict, percentages),
+    ...scores(dict, percentages),
     howComputed(dict, percentages, label),
     ...explanation(dict, result),
   );
