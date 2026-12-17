@@ -7,32 +7,33 @@ are local (git-ignored), so a fresh clone does not have them.
 
 ## Decisions
 
-- **Answer format** (2026-12): one statement per screen, agreement on a 1–5 scale. **Why**: easier to
-  translate faithfully into three languages and to score than "most / least like me" word groups.
-- **Item source** (2026-12): 17 of the 32 statements are adapted from the IPIP (public domain, may
-  be edited and translated freely), 15 written for Mindmap; Galician and Spanish translations are
-  Mindmap's own, never a third party's (a user-supplied reference test had IPIP items in its own
-  Spanish wording). **Why**: some research grounding without licence risk, and control over the
-  professional, non-invasive tone the user asked for.
+- **Answer format** (2026-12-17, replaced 32 statements on a 1–5 scale): 25 work situations, four answers
+  each (one per style), choose one. **Why**: the maintainer wanted concrete answers, not a scale; the
+  scale had been chosen over a reference test that Claude had described wrongly.
+- **25 situations, an odd number** (2026-12-17): the sums on the axes are never 0, so no result falls
+  exactly on an axis (with 32, about 10 % would in a simulation), and each answer is worth exactly 4 %.
+  That is why the "between two styles" result was removed.
+- **Item source** (2026-12-17): the maintainer's own draft of 32 situations, cut and reworded with them to
+  fit DISC. Two unlicensed GitHub tests inspired the format; nothing was copied. The IPIP items are gone.
 - **Vanilla JS, no build** (2026-12): plain HTML, CSS and ES modules served as is by GitHub Pages;
   tooling only for lint and tests, all in Docker. **Why**: a one-page test does not need a framework
   or a bundler, and no runtime dependency means nothing to update or audit in production.
 - **Nothing stored, nothing sent** (2026-12): no storage APIs, no third-party origins, no analytics.
   **Why**: a product requirement from the start; reloading forgets everything.
-- **Result geometry** (2026-12): the result is decided on integer percentages, not floats:
-  `x = D+I−S−C` (extraversion +), `y = D+C−I−S` (task +), −200…200; balanced when x² + y² < 30² (radius 0.15, exclusive);
-  exactly on an axis → "between" the two neighbouring styles. **Why**: with floats, 60-50-30-20 gives
-  x = 2.8e-17 instead of 0 and an "on the axis" result would land in a quadrant at random.
+- **Result geometry** (2026-12-17): `x = D+I−S−C` (extraversion +), `y = D+C−I−S` (task +), in points,
+  −100…100; balanced when x² + y² < 30² (exclusive). The 30 points date from the first version, whose
+  scale ran to 200; keeping them keeps every old link's result (except exactly on an axis, once "between"), and only the drawing changed scale.
+  **Old links** (percentages not adding up to 100) still open: a sum of 0 counts as positive, the chart
+  clamps and the split bar divides by the sum.
 - **Chart quarter turn** (2026-12, T010): C D on top, S I below (the first version had D I on top).
-  A rotation keeps every result's kind and styles, so old share links read the same; a unit test
-  checks the whole 0…100 step-10 grid against the first rule. "Between" pairs name the styles in
-  reading order (C-D, D-I, S-I, C-S).
+  A rotation keeps every result's kind and styles, so old share links read the same (except on an axis, since "between" went); a unit test
+  checks the whole 0…100 step-10 grid against the first rule.
 - **Colour names** (2026-12): styles are shown as "Red · Dominance" (`ui.styleLabel`), the colours
   people already use for DISC. Strengths/watch-outs gave way to good day / bad day.
 - **Pairs from your side** (2026-12): `pairs[you][other]`, 16 including same colour, not symmetric.
   The other person never gets a gendered word in gl/es ("esa persona", verbs).
 - **How to communicate with…** (2026-12-16, replaced "Your colour"): you speak from
-  your style (between: higher %, reading order on a tie; balanced: highest %, D I S C order) and pick
+  your style (balanced: highest %, D I S C order) and pick
   the *other* colour, starting on yours; one pair shown. **Why**: the maintainer found "Your colour"
   unclear. `state.colour` in memory only, kept across a language switch.
 - **Welcome walk** (2026-12-16): the mark's point walks for 4.4 s + 0.4 s delay, then rests in the
@@ -44,12 +45,12 @@ are local (git-ignored), so a fresh clone does not have them.
   opens it is that person (no "shared with you" mode). Share only copies the address; on failure it
   says to copy it from the browser bar. **Why**: the maintainer found the shared mode overbuilt; it
   made a reloaded result look different and spoke about someone else as "you" (issue #3).
-- **Answers as buttons, not radios** (2026-12): a `role="group"` of five `aria-pressed` buttons.
-  **Why**: choosing advances to the next statement; on a radio group, arrow keys change the selection
+- **Answers as buttons, not radios** (2026-12): a `role="group"` of four `aria-pressed` buttons.
+  **Why**: choosing advances to the next situation; on a radio group, arrow keys change the selection
   and would advance on every press. "How to communicate with…" *is* native radios: choosing only reveals content.
 - **Texts as ES modules** (2026-12): `site/i18n/*.js` export objects, not JSON files. **Why**: JSON
   module imports are only newly Baseline (2025) and `fetch` would be a request to keep track of.
-- **Back on the first statement** (2026-12): `disabled`, not a way back to the welcome screen: the
+- **Back on the first situation** (2026-12): `disabled`, not a way back to the welcome screen: the
   welcome has nothing the test needs, and nothing can be lost by navigating.
 
 ## Gotchas
@@ -91,3 +92,6 @@ are local (git-ignored), so a fresh clone does not have them.
   `feat/communication-result` (quarter turn, colours, good/bad day, 16 pairs, Your colour; merged as PR #4). Follow-up on `feat/how-computed` (PR #5): How is this
   worked out, axis renamed, chart frame as wide as the bars, How to communicate with…, welcome walk. Pending:
   wording review of the new texts in gl/es/en.
+- **Work situations** (2026-12): plan `docs/plans/work-situations.md` on `feat/work-situations`: the 25
+  situations, percentages that add up to 100, the chart on its whole scale, one split bar. Pending: wording
+  review in gl and en, and whether S answers attract too many people.

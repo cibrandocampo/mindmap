@@ -48,8 +48,8 @@ or becomes an issue. Leave the failing test in place.
 
 Things every relevant change is tested for:
 
-- **Scoring** — known answer sets give known scores and quadrants, including the limits (all 1s, all
-  5s, all 3s, a tie between styles), and reversed items, if any.
+- **Scoring** — known answer sets give known percentages and quadrants, including the limits (one style
+  every time, an even spread), every possible split of the answers, and links from the first version.
 - **i18n completeness** — every key and every question exists in all three languages, with no empty
   string.
 - **Chart** — score → coordinates mapping, the axes' limits, the point inside the plot.

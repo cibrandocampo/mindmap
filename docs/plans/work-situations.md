@@ -1,5 +1,7 @@
 # Mindmap — 25 work situations instead of 32 statements
 
+> **Implemented** (2026-12-17) on `feat/work-situations`, tasks T016–T019, without deviations.
+
 ## Context
 
 The first version asks 32 first-person statements on a 1–5 agreement scale. That scale was chosen over

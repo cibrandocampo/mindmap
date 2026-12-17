@@ -13,7 +13,7 @@ Browser ──GET──► GitHub Pages (site/, served as is, under /mindmap/)
    └─ index.html ─► js/main.js        boot, routing (welcome / question / result, #r= links)
          ├─ i18n.js             picks gl / es / en, t() lookups   ◄── i18n/{gl,es,en}.js (ES modules)
          ├─ language-picker.js  the three toggles in the header
-         ├─ questions.js        the bank: id, style, reversed (texts live in i18n)
+         ├─ questions.js        the bank: id, order of the answers (texts live in i18n)
          ├─ quiz.js             the test in progress, answers in memory only
          ├─ scoring.js          answers → D, I, S, C % → kind + position     pure
          ├─ share.js            #r=D-I-S-C codec (pure) + copyLink (clipboard)

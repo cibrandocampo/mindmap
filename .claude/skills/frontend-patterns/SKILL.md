@@ -31,14 +31,15 @@ different meanings.
 
 ## i18n
 
-- One ES module per language: `site/i18n/gl.js`, `es.js`, `en.js`, each `export default { ui, scale,
-  questions, styles, results, notice }` with the same keys in the same order. Questions (by id
-  `q01`–`q32`) and result texts live there too (`disc-model`). Not JSON: JSON module imports are
+- One ES module per language: `site/i18n/gl.js`, `es.js`, `en.js`, each `export default { ui,
+  questions, styles, results, pairs, notice }` with the same keys in the same order. Questions (by id
+  `q01`–`q25`, each `{ situation, D, I, S, C }`) and result texts live there too
+  (`disc-model`). Not JSON: JSON module imports are
   Baseline 2025 (newly available, not widely until late 2027) and `fetch` would need `connect-src`.
 - `site/js/i18n.js`: `LANGS`, `pickLanguage(navigator.languages)` (first `gl`/`es`/`en` primary
   subtag, else `en`), `t(dict, 'dotted.key', vars)` (fills `{name}`; a missing key or value throws),
   `setLanguage(lang)` (sets `<html lang>` and the title, returns the deeply frozen dictionary).
-  Lists (`scale`, `goodDay`, `badDay`, `pairs.X.Y.communicate`) are read from the dictionary
+  Lists (`goodDay`, `badDay`, `pairs.X.Y.communicate`) are read from the dictionary
   directly. Styles are shown as `ui.styleLabel` ("Red · Dominance"), never the bare name.
 - Every visible string comes from the dictionary, including `aria-label`, `<title>` and the chart's
   accessible description.
@@ -50,11 +51,12 @@ different meanings.
 
 ## Accessibility (WCAG 2.2 AA, mandatory)
 
-- The 1–5 answer is a `role="group"` labelled by the statement (the screen's `<h1>`) with five
-  `<button type="button">`, each showing its number and its meaning, `aria-pressed="true"` on the
-  current answer. Not radio inputs: here choosing *is* the action (it advances), and arrow keys on a
-  radio group change the selection, which would advance on every arrow press. Keys `1`–`5` answer
-  anywhere on the screen; focus moves to the new statement's heading.
+- The answers are a `role="group"` (`.answers`) labelled by the situation (the screen's `<h1>`) with four
+  `<button type="button">` in the order the bank gives, each showing its number and its text,
+  `aria-pressed="true"` on the current answer. Numbers, not letters: "C" and "D" would read as styles. Not
+  radio inputs: here choosing *is* the action (it advances), and arrow keys on a radio group change the
+  selection, which would advance on every arrow press. Keys `1`–`4` answer anywhere on the screen; focus
+  moves to the new situation's heading.
 - **Buttons or radios**: `aria-pressed` buttons where choosing *advances* (the answers);
   native radios in a `<fieldset>` where choosing only *reveals* content ("How to communicate
   with…": the fieldset is named by the section's h2 through `aria-labelledby`; `.colours` chips in an
@@ -64,9 +66,11 @@ different meanings.
   part headings.
 - **Share** copies the result's address to the clipboard and says so in a `role="status"` line; if
   the copy fails, the same line says to copy the address from the browser bar. No share sheet.
-- Progress: a native `<progress>` named "Statement 7 of 32" plus the visible "7 / 32" (hidden from
+- **Scores**: one bar split into the four colours (`.split-bar`, decoration, parts in proportion to their
+  sum) over a list with each style's `.swatch`, label and percentage, which carries the information.
+- Progress: a native `<progress>` named "Situation 7 of 25" plus the visible "7 / 25" (hidden from
   assistive tech, the bar already says it). Never focus the `<progress>`.
-- Back works from every statement but the first (where it is `disabled`); changing an earlier
+- Back works from every situation but the first (where it is `disabled`); changing an earlier
   answer keeps the later ones, and navigation never drops an answer.
 - The chart has a text alternative: the scores and the resulting style in words, not just the point.
   Colour is never the only carrier of meaning (quadrant labels are text).
@@ -79,7 +83,7 @@ Concept: "a map of how you act". The **four-colour quadrant mark** (`welcomeMark
 C top-left, D top-right, S bottom-left, I bottom-right) is the one bold element: the result chart in
 small, stronger colours, its point taking a walk through the four quadrants (under five seconds, so no
 pause control; still under reduced motion) before settling in the centre. Centred above the welcome's left-aligned text, it opens the welcome screen
-and becomes the result chart, whose frame spans the column like the bars, axis labels inside its
+and becomes the result chart, whose frame spans the column like the split bar, axis labels inside its
 edges. Everything else is quiet: cool neutral page, ink text, no cards,
 gradients, shadows or eyebrow labels.
 

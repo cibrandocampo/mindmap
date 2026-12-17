@@ -1,8 +1,9 @@
 # CLAUDE.md
 
-Mindmap: a DISC personality test that runs entirely in the browser. Questions one at a time on a
-1–5 scale, scores computed on the page, the result drawn as a point on an X/Y chart. Galician,
-Spanish and English. Static site on GitHub Pages: no backend, nothing stored, nothing sent.
+Mindmap: a DISC personality test that runs entirely in the browser. 25 work situations
+one at a time, four answers each (one per style), scores computed on the page, the result drawn as a
+point on an X/Y chart. Galician, Spanish and English. Static site on GitHub Pages: no backend, nothing
+stored, nothing sent.
 Built hand in hand with Claude: see the README's "Development" section.
 
 ## 1. Language

@@ -1,8 +1,9 @@
 # Mindmap
 
-A DISC personality test that runs entirely in your browser. Answer 32 statements, one at a time, on a
-1–5 scale, and see where your style falls on a two-axis chart: task- or people-focused, introverted or
-extraverted. The result is about **communicating with others**: how you act on a good and on a bad
+A DISC personality test that runs entirely in your browser. Go through 25 work situations, one at a
+time, choose what you would naturally do out of four answers, and see where your style falls on a
+two-axis chart: task- or people-focused, introverted or extraverted. The result is about
+**communicating with others**: how you act on a good and on a bad
 day, and how to talk to each of the four colours.
 
 **Try it: <https://cibrandocampo.github.io/mindmap/>**
@@ -15,24 +16,23 @@ day, and how to talk to each of the four colours.
 - **Galician, Spanish and English**, picked from your browser and switchable at any time.
 - **Private by design**: no backend, no cookies, no storage, no analytics, no third-party requests.
   Your answers never leave the page, and reloading forgets them.
-- **Shareable**: the result link carries only the four percentages (`#r=75-63-38-38`), in the part of
+- **Shareable**: the result link carries only the four percentages (`#r=40-28-12-20`), in the part of
   the address that is never sent to a server. Opening it shows that result, exactly as on finishing
   the test, in the reader's own language. Share copies it to the clipboard.
 
 ## How the result is computed
 
-Each style (Dominance, Influence, Steadiness, Conscientiousness) has 8 statements; its score is the
-average agreement, as a percentage. The point on the chart is (Dominance + Influence − Steadiness −
-Conscientiousness) across, towards extraversion, and (Dominance + Conscientiousness − Influence −
-Steadiness) up, towards task: C and D on top, S and I below. Its quadrant names your style, and a
-point near the centre is a balanced profile.
+Each situation has one answer per style (Dominance, Influence, Steadiness, Conscientiousness), shown in
+varying order. Each style's score is its share of your 25 answers, so the four percentages add up to
+100. The point on the chart is (Dominance + Influence − Steadiness − Conscientiousness) across, towards
+extraversion, and (Dominance + Conscientiousness − Influence − Steadiness) up, towards task: C and D on
+top, S and I below. Its quadrant names your style, and a point near the centre is a balanced profile.
 
-## About the statements
+## About the situations
 
-17 of the 32 statements are adapted from the
-[International Personality Item Pool](https://ipip.ori.org/) (public domain); the other 15 were
-written for Mindmap. Mindmap is a tool for self-reflection, **not a validated psychometric test**:
-styles describe tendencies, not abilities or types, and should not be used for hiring or diagnosis.
+The 25 situations and their answers were written for Mindmap to fit the DISC model, in Galician, Spanish
+and English. Mindmap is a tool for self-reflection, **not a validated psychometric test**: styles
+describe tendencies, not abilities or types, and should not be used for hiring or diagnosis.
 
 ## Run it locally
 
