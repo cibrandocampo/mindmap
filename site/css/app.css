@@ -68,8 +68,15 @@ main {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: var(--target);
+  color: inherit;
+  font-size: 1.375rem;
   font-weight: 760;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  text-decoration: none;
 }
 
 main {

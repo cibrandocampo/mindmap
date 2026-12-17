@@ -3,6 +3,7 @@ export default {
   ui: {
     documentTitle: 'Mindmap — Test de personalidad DISC',
     appName: 'Mindmap',
+    leaveTest: 'Perderás tus respuestas. ¿Quieres salir del test?',
     languageLabel: 'Idioma',
     languages: { gl: 'Galego', es: 'Español', en: 'English' },
     styleLabel: '{colour} · {name}',

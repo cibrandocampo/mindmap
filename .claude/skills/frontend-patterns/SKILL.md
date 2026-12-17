@@ -88,7 +88,9 @@ pause control; still under reduced motion) before settling in the centre. Centre
 and becomes the result chart, centred, at most 26rem wide so that it does not fill the screen, axis labels
 inside its edges. Chart and split bar share one look: rounded corners, no frame, and gaps in the page
 colour between the colours. In the result chart each quadrant is as strong as its style's percentage,
-relative to the highest (`quadrantOpacity()`); letters turn dark on the strong ones. Everything else is quiet: cool neutral page, ink text, no cards,
+relative to the highest (`quadrantOpacity()`); letters turn dark on the strong ones. The logo in the header is
+the same mark as an icon (`favicon.svg`, also the tab's) beside the name; it leads to the welcome screen
+without a reload (`goHome()` in `main.js`), and asks first if a test is half answered. Everything else is quiet: cool neutral page, ink text, no cards,
 gradients, shadows or eyebrow labels.
 
 - **Tokens** (`site/css/tokens.css`, light by default, dark through `@media (prefers-color-scheme:
@@ -102,7 +104,7 @@ gradients, shadows or eyebrow labels.
 - **Type**: Atkinson Hyperlegible Next (variable, OFL), self-hosted in `site/fonts/` with `OFL.txt`,
   copied from the `@fontsource-variable/atkinson-hyperlegible-next` dev dependency by `npm run fonts`
   (re-run after updating it). One family; hierarchy by size and weight (760 for titles).
-- **Layout**: one left-aligned column, `--measure` wide, centred; header with the name and the
+- **Layout**: one left-aligned column, `--measure` wide, centred; header with the logo and the
   language toggles (wraps at 320 px).
 - **Shared classes** (`site/css/app.css`): `.stack` (vertical rhythm), `.button` (ink fill) and
   `.button.secondary` (outline), `.language` toggles, `.mark`, `.fill-D/I/S/C`, `.visually-hidden`.
