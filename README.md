@@ -5,7 +5,7 @@ you would naturally do, and see where your style falls on a two-axis chart: task
 introverted or extraverted. The result is about **communicating with others**: how you act on a good
 and on a bad day, and how to talk to each of the four colours.
 
-**Try it: <https://cibrandocampo.github.io/mindmap/>**
+**Try it: <https://mindmap.cibran.es/>**
 
 ![A result: Red · Dominance, the four scores in one bar, and the point on the chart](docs/screenshots/result.png)
 

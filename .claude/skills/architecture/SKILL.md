@@ -8,7 +8,7 @@ description: Architecture of Mindmap (a static, client-only DISC test: no backen
 ## The system
 
 ```
-Browser ──GET──► GitHub Pages (site/, served as is, under /mindmap/)
+Browser ──GET──► GitHub Pages at mindmap.cibran.es (site/, served as is)
    │
    └─ index.html ─► js/main.js        boot, routing (welcome / question / result, #r= links)
          ├─ i18n.js             picks gl / es / en, t() lookups   ◄── i18n/{gl,es,en}.js (ES modules)
