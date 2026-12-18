@@ -78,13 +78,15 @@ are local (git-ignored), so a fresh clone does not have them.
 ## Environment
 
 - **Local URL is `/mindmap/`**: the `web` service serves `site/` under `/mindmap/` (host port 18080)
-  so relative paths behave exactly as on GitHub Pages; a path that works at `/` but not under the
-  sub-path is caught locally.
+  so relative paths are tested under a sub-path; production is served at the domain root
+  (`mindmap.cibran.es`), and only relative URLs work in both places.
 - **`HOST_UID` / `HOST_GID`**: the `tools` container runs as the host user (default 1000:1000; CI
   exports the runner's ids) so `node_modules`, reports and screenshots are not root-owned.
 
 - **Repository**: `cibrandocampo/mindmap`, public (GitHub Pages needs it on the free plan). Site at
-  `https://cibrandocampo.github.io/mindmap/` once Pages is enabled with "GitHub Actions" as source.
+  `https://mindmap.cibran.es/` (Pages source "GitHub Actions"; custom domain set in Settings → Pages,
+  DNS CNAME `mindmap` → `cibrandocampo.github.io`, like `nudge.cibran.es`). `site/CNAME` records it;
+  with an Actions deploy the setting is what counts. The old `github.io/mindmap/` URL redirects.
 
 ## Recurring patterns
 

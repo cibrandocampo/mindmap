@@ -29,6 +29,8 @@ filters yet: every PR runs everything (a few minutes).
 
 The repository's Pages source must be "GitHub Actions" (Settings → Pages): a repository setting the
 user changes, never Claude without asking. Until then the deploy job fails on `main`.
+The site is served at the custom domain `mindmap.cibran.es` (Settings → Pages → Custom domain, HTTPS
+enforced); `site/CNAME` holds the same name.
 
 ## Action versions
 
