@@ -1,0 +1,28 @@
+# One weekly dependency update PR for the whole repository: every entry joins the multi-ecosystem group
+# `weekly` with all its dependencies, so the PR carries every update at once and they are checked together.
+#
+# - @playwright/test and the Playwright image in dev/docker-compose.yml must have the same version: check
+#   that both moved when either does.
+version: 2
+
+multi-ecosystem-groups:
+  weekly:
+    schedule:
+      interval: weekly
+    assignees: ["cibrandocampo"]
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+
+  - package-ecosystem: docker-compose
+    directory: /dev
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
