@@ -9,20 +9,20 @@ multi-ecosystem-groups:
   weekly:
     schedule:
       interval: weekly
-    assignees: ["cibrandocampo"]
+    assignees: ['cibrandocampo']
 
 updates:
   - package-ecosystem: npm
     directory: /
-    patterns: ["*"]
+    patterns: ['*']
     multi-ecosystem-group: weekly
 
   - package-ecosystem: docker-compose
     directory: /dev
-    patterns: ["*"]
+    patterns: ['*']
     multi-ecosystem-group: weekly
 
   - package-ecosystem: github-actions
     directory: /
-    patterns: ["*"]
+    patterns: ['*']
     multi-ecosystem-group: weekly
