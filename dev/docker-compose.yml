@@ -13,7 +13,7 @@ services:
       - ../site:/usr/share/nginx/html/mindmap:ro
 
   tools:
-    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
     # Files written to the repo (package-lock.json, node_modules/) belong to the host user.
     user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
     working_dir: /app
